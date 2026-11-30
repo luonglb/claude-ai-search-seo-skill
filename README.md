@@ -61,7 +61,7 @@ python -X utf8 scripts/audit_seo_geo.py https://your-site.example --sample 0 --o
 - **User-Agent giả không có IP thật của bot,** nên kết quả bot chỉ là dấu hiệu. Cần xác nhận ở bảng điều khiển CDN.
 - **Không hứa thứ hạng hay được AI trích dẫn.** `llms.txt` là chuẩn tự nguyện, chưa chắc bot nào đọc.
 - **Phần mềm chen giữa kết nối,** như antivirus, làm sai số tốc độ. Nên đo lại bằng PageSpeed Insights từ máy khác.
-- **Mới dùng thật trên 3 site** (blog tĩnh song ngữ, shop POD WooCommerce + Next.js 542 trang, sách song ngữ 833 trang). Bước 1 đến 4 đã được một agent mới chạy thử. Bước 5 đến 8 rút từ lần làm thật, chưa chạy thử độc lập theo file skill. Tên bot và menu CDN thay đổi theo thời gian, nên hãy kiểm lại với tài liệu gốc.
+- **Mới dùng thật trên 2 site** (sách song ngữ Next.js ~830 trang, shop POD WooCommerce + Next.js 542 trang). Bước 1 đến 4 đã được một agent mới chạy thử. Bước 5 đến 8 rút từ lần làm thật, chưa chạy thử độc lập theo file skill. Tên bot và menu CDN thay đổi theo thời gian, nên hãy kiểm lại với tài liệu gốc.
 
 ## Nguồn gốc
 
