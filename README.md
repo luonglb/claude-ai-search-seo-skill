@@ -55,6 +55,21 @@ python -X utf8 scripts/audit_seo_geo.py https://your-site.example --sample 0 --o
 - **Đa ngôn ngữ:** hreflang hai chiều, các bản ngôn ngữ có trùng thân bài không.
 - **Bot AI:** so luật trong `robots.txt` với phản hồi thật khi gửi User-Agent của từng bot.
 
+## Dữ liệu thật (miễn phí, cần bạn tạo key)
+
+Script phụ trong `scripts/`, hướng dẫn tạo key ở [data-sources.md](data-sources.md):
+
+| Script | Trả lời câu hỏi |
+|---|---|
+| `gsc_insights.py` | Trang nào hiện nhiều mà ít người bấm, mất bao nhiêu nhấp và tiền; bản đồ từ khoá; ăn thịt từ khoá; title nên viết lại |
+| `serp_compare.py` | Top 3 cho truy vấn bán hàng là loại trang gì, mình thiếu gì |
+| `ai_visibility.py` | AI có nhắc, có trích dẫn thương hiệu không, theo tuần |
+| `bing_links.py` | Ai đang dẫn link tới site |
+| `merchant_check.py` | Sản phẩm có đủ điều kiện tab Shopping miễn phí không |
+| `monitor.py` | Deploy vừa rồi có làm hỏng SEO không (báo Telegram) |
+| `impact.py` | Sửa xong có hiệu quả không, so với nhóm đối chứng |
+| `field_speed.py` | Tốc độ người dùng thật (CrUX) |
+
 ## Giới hạn
 
 - ⚠️ **Chỉ dùng cho site bạn sở hữu hoặc vận hành.** Script gửi request GET bằng User-Agent của các bot AI.

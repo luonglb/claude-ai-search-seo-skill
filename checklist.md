@@ -83,14 +83,20 @@ Sửa lỗi cú pháp. Không bao giờ xoá đánh giá, xếp hạng hợp l�
 - Bot tìm kiếm AI và bot mở trang vào được (bảng Bot). Bot huấn luyện để người dùng quyết.
 - Nhắc tên thương hiệu ngoài site (Reddit, Pinterest, báo, review) là tín hiệu GEO quan trọng nhưng là việc off-page: đưa vào đề xuất, không tính là lỗi kỹ thuật.
 - `llms.txt`: không tính là lỗi, không xếp vào top 10.
+- Đo được thì đo: `ai_visibility.py` hằng tuần, cùng bộ câu hỏi. Không có số thì không nói "AI đã trích dẫn".
 
 ## H. SXO: tìm thấy rồi có mua không
 
-- Ý định tìm kiếm: trang đích khớp loại trang trong top 3 (top 3 là bài viết = truy vấn thông tin; là trang sản phẩm, danh mục = người mua).
+- Ý định tìm kiếm (`serp_compare.py`): trang đích khớp loại trang trong top 3 (top 3 là bài viết = truy vấn thông tin; là trang sản phẩm, danh mục = người mua).
 - Trên màn hình đầu ở di động thấy: giá, ảnh, nút mua, thông tin giao hàng hoặc hạn đặt.
 - Bộ lọc, chọn size, cá nhân hoá dùng được bằng một tay.
 - Không popup che nội dung ngay khi vào từ Google.
 - Số chuyển đổi (GA4, Pixel) chỉ dùng khi đọc được; không có thì ghi "cần dữ liệu".
+
+## I. Shop: kênh miễn phí của Google
+
+- Product JSON-LD đủ điều kiện tab Shopping miễn phí (`merchant_check.py`): `Offer` một giá hoặc `ProductGroup` + `hasVariant`; có `shippingDetails`, `hasMerchantReturnPolicy`, `brand`, `gtin`/`mpn`/`sku`.
+- Merchant Center đã bật free listings chưa: hỏi người dùng, không tự đăng ký.
 
 ## Không làm (theo yêu cầu người dùng)
 

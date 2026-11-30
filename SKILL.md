@@ -22,6 +22,7 @@ Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc đ
 1. `AGENTS.md` hoặc `CLAUDE.md` của repo, cách deploy, file tiến độ.
 2. `reference.md` cạnh file này: bẫy đã gặp, danh sách bot, mẫu báo cáo. Đọc trước bước 1.
 3. `checklist.md`: tiêu chí A–H (kỹ thuật, liên kết nội bộ, on-page, tốc độ, JSON-LD, E-E-A-T, AEO/GEO, SXO). Đọc ở bước 3.
+4. `data-sources.md`: nguồn dữ liệu thật miễn phí (Search Console, GA4, Gemini, Bing, CrUX, Merchant Center) và 8 script đi kèm. Đọc ở bước 1 và bước 9.
 
 ## Luật chơi
 - Không nêu vấn đề nào mà trang hay file đã đọc không chứng minh được. Mỗi vấn đề: số trang bị ảnh hưởng, một URL thật, cách sửa cho đúng CMS/framework.
@@ -42,6 +43,7 @@ Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc đ
 - Đọc dòng cảnh báo đầu tiên. Có antivirus hoặc proxy chen giữa thì coi TTFB và dung lượng là số tương đối. Không có cảnh báo chưa chứng minh được là sạch: script chỉ thấy kết nối của Python, Chrome có thể bị chen khác đi, nên soát thêm request lạ trong Lighthouse ở bước 2.
 - Script đo cả liên kết nội bộ (trỏ đến chuyển hướng/lỗi, tham số, nofollow, anchor trống/chung chung, mồ côi, độ sâu, số link trỏ đến) và mã trang 404. Site vài trăm trang mất 10–20 phút: chạy nền.
 - Search Console "Pages" (đã index, chưa index, lý do): dùng nếu có quyền hoặc người dùng xuất file; không có thì ghi "cần dữ liệu".
+- Có nguồn trong `data-sources.md` thì chạy luôn: `gsc_insights.py` (CTR hụt, gần top, bản đồ từ khoá, ăn thịt từ khoá, title nên viết lại; thêm `--ga4`/`--revenue-csv` để xếp theo tiền), `field_speed.py` (tốc độ người dùng thật), `merchant_check.py` (shop: đủ điều kiện tab Shopping miễn phí). Thiếu key thì không dừng: ghi nguồn nào thiếu, ai phải tạo.
 - Xong khi: có JSON mốc và nhớ rõ URL nào đã đo, URL nào chưa.
 
 ### 2. Đo tốc độ, dữ liệu thật
@@ -62,6 +64,7 @@ Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc đ
 - Mỗi lỗi ghi: mức độ (đã xác nhận hay mới là dấu hiệu), bằng chứng, có gì đang giảm nhẹ không. Ví dụ `www` trả 200 nhưng canonical đúng thì xếp thấp hơn. User-Agent giả chỉ là dấu hiệu, phải xác nhận ở bảng điều khiển CDN.
 - Ghi riêng mục "Không phải lỗi": thứ công cụ báo nhưng kiểm lại không đúng.
 - Không sửa thứ số đo cho thấy đã ổn. Tăng điểm nhỏ hơn độ dao động thì không gọi là cải thiện.
+- Có số Search Console/GA4 thì xếp theo lượt nhấp và tiền bị mất (`gsc_insights.py`), không theo số trang lỗi. 3–5 truy vấn bán hàng chính: lấy URL top 3 (tìm web, không cào Google) rồi `serp_compare.py` để kiểm ý định tìm kiếm (SXO).
 - Bàn giao **một bảng duy nhất**: ưu tiên (1 = khẩn) · vấn đề · vì sao quan trọng · khuyến nghị chính xác · ví dụ (một URL thật) · số trang. Sắp theo tác động kinh doanh: trang bán hàng trước bài blog. Rồi chọn **10 hành động đáng làm nhất**.
 - Mục **"Cần dữ liệu thêm"**: thứ kỹ thuật không trả lời được (truy vấn nhiều hiển thị ít nhấp, từ khoá kinh doanh và độ khó, đối thủ thật trên truy vấn kinh doanh, backlink, câu hỏi "best/reviews/price/alternative to" mà AI nên trích dẫn), kèm nguồn lấy được (Search Console, GA4, công cụ từ khoá) và ai phải cấp quyền.
 - Xong khi: có bảng lỗi xếp hạng, top 10, bảng "Không phải lỗi", mục "Cần dữ liệu thêm". Chỉ được yêu cầu audit thì dừng ở đây, viết báo cáo theo mẫu trong `reference.md`.
@@ -88,6 +91,13 @@ Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc đ
 - Làm: chạy lại script trên web thật. So từng lỗi đã sửa. Báo phần không kiểm được, ví dụ thao tác giao diện.
 - Hướng dẫn người dùng: Search Console (loại Domain, bản ghi TXT, gửi sitemap), Bing Webmaster, PageSpeed Insights từ máy không có antivirus chen giữa, Rich Results Test.
 - Xong khi: số web thật khớp bản dựng, hoặc từng chỗ lệch được ghi rõ.
+
+### 9. Theo dõi và chứng minh hiệu quả
+- **Gác deploy**: `monitor.py` lần đầu lưu baseline trang chiến lược; sau mỗi deploy và hằng tuần so lại, lỗi đỏ (non-200, noindex, canonical đổi, robots chặn Googlebot, sitemap giảm) thì thoát mã 2 và báo Telegram. Gắn vào script deploy hoặc lịch: hỏi người dùng trước.
+- **Hiện diện trên AI**: cùng bộ 20–50 câu hỏi mỗi tuần, `ai_visibility.py` (Gemini miễn phí) + `--manual` cho ChatGPT/Perplexity/AI Overview, `--report` ra xu hướng. Cột "nguồn AI dùng thay vì bạn" là danh sách trang cần học và cần được nhắc tới (off-page).
+- **Link ngoài**: `bing_links.py`. Không dọn link, chỉ học loại trang được dẫn tới.
+- **Hiệu quả**: ghi `changes.csv` (ngày, URL, sửa gì) mỗi lần sửa; sau 4 tuần chạy `impact.py` so nhóm đã sửa với nhóm đối chứng. Dưới 100 lượt nhấp thì nói "chưa đủ để kết luận".
+- Xong khi: baseline đã lưu, bộ câu hỏi AI đã có, `changes.csv` có dòng của đợt sửa này, người dùng biết lịch chạy lại.
 
 ## Không làm
 - Không gọi số cục bộ là số web thật. Ca thật: antivirus chen giữa làm điểm trang chủ tụt từ 81 xuống 67.
@@ -116,6 +126,7 @@ Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc đ
 
 | Ngày | Chuyện gì xảy ra | Đã sửa gì |
 |---|---|---|
+| 30/11/2026 | Người dùng hỏi 10 điểm marketing còn thiếu, bảo làm hết phần miễn phí | v3.1: `data-sources.md` + 8 script (`gsc_insights`, `serp_compare`, `ai_visibility`, `bing_links`, `merchant_check`, `monitor`, `impact`, `field_speed`), bước 9. Thử thật: merchant_check bắt AggregateOffer 14/15 sp shop POD; monitor bắt canonical đổi; PSI không key hết hạn mức (429). Chưa thử với key thật: GSC, GA4, Gemini, Bing |
 | 30/11/2026 | Người dùng đưa prompt "audit như nhà tư vấn SEO" + sơ đồ cụm SEO/AEO/GEO/AIO/SXO, muốn agent dùng được | v3: bước 0 doanh nghiệp + trang chiến lược, luật chơi, `checklist.md` A–H, script đo liên kết nội bộ + 404 + meta keywords + alt + câu hỏi h2/h3, bảng duy nhất + top 10 + "Cần dữ liệu thêm"; `llms.txt` không còn tính là lỗi. Ca thử: một shop POD WooCommerce + Next.js, 542 trang |
 | 06/11/2026 | Agent mới chạy thử bước 1 đến 4: tự tìm ra các lỗi đã biết và thêm vài lỗi mới. Lộ ra: mẫu 200 bỏ sót một trang gốc ngôn ngữ, thiếu lệnh Lighthouse, lỗi cấp site dễ bị bỏ qua, mẫu báo cáo không hợp ca chỉ audit | v2: `--sample 0`, thêm lệnh, mục lỗi cấp site, báo sai, mẫu báo cáo |
 | 06/11/2026 | Tạo từ một ca thật. Mới có 1 lần chạy thật, người dùng yêu cầu làm skill ngay | v1 |
