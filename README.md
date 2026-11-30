@@ -6,7 +6,7 @@ GEO (Generative Engine Optimization) là làm cho trợ lý AI như ChatGPT, Per
 
 ![Tổng quan skill seo-geo-audit v3](docs/overview.png)
 
-*English: a Claude Code skill that audits and fixes SEO and GEO for a site you operate, with before and after numbers. The skill text is in Vietnamese; the audit script works on any site you run.*
+**English:** see [README.en.md](README.en.md). An English edition of the skill (`seo-geo-audit-en`) is included.
 
 ## Skill làm gì
 
@@ -21,18 +21,43 @@ Skill dừng và hỏi trước khi push, deploy, đổi DNS hay CDN, chặn ho�
 
 ## Cài
 
-Cần [Claude Code](https://claude.com/claude-code) và Python 3. Script chỉ dùng thư viện chuẩn. Muốn đo tốc độ thì cần thêm Node.js và Chrome hoặc Edge.
+Cần Python 3 (script chỉ dùng thư viện chuẩn) và Claude Code hoặc Codex. Muốn đo tốc độ thì thêm Node.js và Chrome hoặc Edge.
 
-macOS, Linux:
+**Cách 1. Trong Claude Code (plugin), dễ nhất.** Gõ lần lượt:
 
-```bash
-git clone https://github.com/luonglb/seo-geo-audit.git ~/.claude/skills/seo-geo-audit
+```text
+/plugin marketplace add luonglb/seo-geo-audit
+/plugin install seo-geo-audit@seo-geo-audit
 ```
+
+Bản tiếng Anh: `/plugin install seo-geo-audit-en@seo-geo-audit`. Cập nhật: `/plugin marketplace update seo-geo-audit`.
+
+**Cách 2. Một dòng lệnh, cài cho cả Claude Code và Codex.** Chạy lại để cập nhật.
 
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/luonglb/seo-geo-audit.git "$env:USERPROFILE\.claude\skills\seo-geo-audit"
+irm https://raw.githubusercontent.com/luonglb/seo-geo-audit/main/install.ps1 | iex
+```
+
+macOS, Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/luonglb/seo-geo-audit/main/install.sh | bash
+```
+
+Bản tiếng Anh: thêm `$env:SEO_LANG="en";` trước lệnh PowerShell, hoặc `SEO_LANG=en` trước `bash`.
+
+**Cách 3. Nhờ AI tự cài.** Dán vào Claude Code hoặc Codex:
+
+```text
+Cài skill seo-geo-audit từ https://github.com/luonglb/seo-geo-audit theo README (cách 2), kiểm tra máy có Python 3, rồi chạy thử audit cho web của tôi: <tên miền>
+```
+
+**Cách 4. git clone (người muốn sửa skill):**
+
+```bash
+git clone https://github.com/luonglb/seo-geo-audit.git ~/.claude/skills/seo-geo-audit
 ```
 
 ## Dùng

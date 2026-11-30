@@ -1,0 +1,105 @@
+# Full audit checklist
+
+Open at step 3 of `SKILL.md`. Each line becomes an "issue" only with evidence: number of affected pages, one real URL, a fix that fits the site's CMS or framework. If it cannot be proven, put it under "Needs more data", not as an error.
+
+Check strategic pages first (sales pages, categories, collections, service pages). Legal pages or CMS-generated pages that are not indexed do not count as errors.
+
+## A. Technical SEO: can Google read it
+
+| Check | Passes when | Source |
+|---|---|---|
+| Indexable page ratio | Every strategic page is 200, no `noindex`, self-referencing canonical | script: `pages[].flags` |
+| Reasons for non-indexing | Each broken strategic page has a reason: noindex, different canonical, redirect, 4xx, 5xx, blocked by robots | script + Search Console "Pages" |
+| robots.txt | Does not block Googlebot, Bingbot, AI search bots; has a `Sitemap:` line | script: Bot table |
+| Sitemap | Contains all strategic pages; no noindex, redirected, or error pages; correct `lastmod` | script |
+| Redirects | http→https and www↔apex in exactly one 301, no long-lived 302 | script: `redirects` |
+| 404 page | Returns a real 404 status, links back to strategic pages | script: `not_found_status` + open manually |
+| Subdomains, staging | Not open to Google | `site:` and Search Console |
+| Content only after JS | Compare raw HTML with the rendered page on each template. Most AI bots do not run JS | `curl.exe` vs. browser; `words` column |
+| Search Console | Only consider strategic pages in "Crawled/Discovered - currently not indexed" | needs the user to grant access or export a file |
+| Multilingual | Bidirectional hreflang, correct `html lang`, body in the correct language | script: `locale_issues` |
+
+## B. Internal links
+
+| Check | Passes when | Source |
+|---|---|---|
+| Pointing to redirects or errors | 0. Record source page, anchor, current URL, final URL | script: `link_issues` |
+| Pointing to http, parameterized URLs, non-canonical URLs | 0 | script |
+| `nofollow` on internal links to important pages | 0 | script |
+| Orphan pages | 0 strategic pages (trust the number only with `--sample 0`) | script: `orphans` |
+| Depth | Strategic pages ≤ 3 clicks from the home page | script: `depth` |
+| Inlink count | Strategic pages ≥ 3. If short, suggest 3–5 same-topic pages + a specific sentence to place the link, anchor is the target page's keyword | script: `inlinks` |
+| Anchor | Not empty, not generic ("read more", "click here"); one anchor does not point to two different pages | script |
+
+Note: the script reads raw HTML. Menus and footers built with JS will not be counted. If many pages show as orphans, check the raw HTML before concluding.
+
+## C. On-page, per page template
+
+- **Title**: present, not duplicated, ≤ ~600 px (about 55–60 Latin characters), main keyword first. The most important on-page factor.
+- **Meta description**: present, not duplicated. Secondary, affects click-through rate.
+- **H1**: exactly one, not duplicated across pages. For each template, record the recommended structure (text + tag). Extra headings in header and footer become `p` or `span`.
+- **Duplicate, near-duplicate, thin**: product pages that differ only by color or size with identical descriptions are near-duplicates.
+- **Keyword cannibalization**: count it only when two pages share the same search intent **and** the same angle.
+- **Meta keywords**: remove if still present.
+- **Images**: heavier than display size, jpg/png instead of WebP/AVIF, missing alt. Low priority.
+
+## D. Speed and mobile
+
+- Run PageSpeed Insights (or Lighthouse per `reference.md`) **once** per page template. One line per opportunity with the specific resource: unused JS, render-blocking resources, oversized images, lazy load, compression, TTFB, LCP, CLS. Never write "the page is slow".
+- Check mobile rendering for each template: buy button, size picker, text readable without zooming.
+
+## E. Structured data (paste-ready JSON-LD)
+
+| Page template | Type | Required |
+|---|---|---|
+| Home page | `Organization` or the narrowest type (`OnlineStore`…) + `WebSite` | `name`, `url`, `logo`, `sameAs` real social profiles |
+| Product | `Product` + `Offer` (+ `MerchantReturnPolicy`, `shippingDetails` if they really exist) | `name`, `image`, `offers.price`, `priceCurrency`, `availability` |
+| Article | `BlogPosting` | real author, `datePublished`, `dateModified` |
+| Every subpage | `BreadcrumbList` | matches the visible breadcrumb |
+
+Fix syntax errors. Never remove existing valid reviews or ratings. Never fabricate reviews, stars, or FAQs.
+
+## F. E-E-A-T, trust (read the pages yourself, don't guess)
+
+Read the home page, About, Contact, Policies (returns, shipping, privacy, terms) and 5–8 articles or product pages.
+
+- About shows a real person or company, year, city. Entity details match the payment gateway.
+- Contact, legal, privacy are linked from the menu or footer.
+- Articles have an author with a real name, photo, and a bio saying why they are credible. No "editorial team", no fake authors, no AI-generated author photos.
+- Published and updated dates are visible.
+- Numbers are consistent across pages (years in business, customer count, delivery time).
+- Social links work.
+- Comparisons have a "how we compare" box: criteria, sources, date, affiliate disclosure.
+- Real customer reviews are visible; if none, name possible sources (Google, Trustpilot, Etsy).
+- Real experience: original photos (customers wearing the product, real product shots), proprietary numbers.
+- Health, money, legal topics (YMYL): need a qualified, named reviewer.
+- Things only the site owner can provide (bio, photo, credentials, licenses): **ask the user for them**, do not invent.
+
+## G. AEO and GEO: getting answered and getting cited
+
+- Questions customers often ask (size, delivery time, returns, material, how name printing works) have a short 40–60 word answer right under a question-style heading, in the raw HTML. Script: `q_heads` column.
+- If an FAQ is really displayed on the page, `FAQPage` may be added; do not invent FAQs just for rich results (Google almost no longer shows FAQ rich results for commercial sites, but they still help AI reading).
+- Clear entities: brand name, products, materials, print location, written consistently; `sameAs` links the real profiles.
+- AI search bots and page-fetch bots can get in (Bot table). Training bots are the user's decision.
+- Brand mentions off-site (Reddit, Pinterest, press, reviews) are an important GEO signal but are off-page work: put them in recommendations, not as technical errors.
+- `llms.txt`: not counted as an error, not placed in the top 10.
+- Measure when possible: `ai_visibility.py` weekly, same question set. Without numbers, do not say "AI has cited it".
+
+## H. SXO: found, but do they buy
+
+- Search intent (`serp_compare.py`): the landing page matches the page type in the top 3 (top 3 are articles = informational query; product or category pages = buyer).
+- Above the fold on mobile you see: price, image, buy button, shipping info or order deadline.
+- Filters, size picker, personalization usable one-handed.
+- No popup covering content right on arrival from Google.
+- Use conversion numbers (GA4, Pixel) only when readable; otherwise write "needs data".
+
+## I. Shops: Google's free channels
+
+- Product JSON-LD eligible for the free Shopping tab (`merchant_check.py`): single-price `Offer` or `ProductGroup` + `hasVariant`; has `shippingDetails`, `hasMerchantReturnPolicy`, `brand`, `gtin`/`mpn`/`sku`.
+- Whether free listings are enabled in Merchant Center: ask the user, do not sign up on their behalf.
+
+## Do not (per user request)
+
+- Do not score keyword density or semantic scores, do not clean up "toxic links", no disavow file.
+- Do not promise rankings. Speak in probabilities ("likely", "usually").
+- Optimize a page once, thoroughly, and wait about 3 months before re-evaluating.

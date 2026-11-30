@@ -1,0 +1,10 @@
+{
+  "name": "seo-geo-audit-en",
+  "version": "3.1.0",
+  "description": "Consultant-grade SEO + GEO audit: full-site crawl, internal links, E-E-A-T, AEO/GEO/SXO, Search Console insights, AI visibility tracking, deploy guard. English edition.",
+  "author": { "name": "luonglb" },
+  "homepage": "https://github.com/luonglb/seo-geo-audit",
+  "repository": "https://github.com/luonglb/seo-geo-audit",
+  "license": "MIT",
+  "keywords": ["seo", "geo", "aeo", "audit", "search-console", "json-ld"]
+}
