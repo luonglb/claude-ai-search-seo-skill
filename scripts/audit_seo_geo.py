@@ -61,6 +61,7 @@ class Page(html.parser.HTMLParser):
         self.alternates, self.ld, self.scripts, self.words = {}, [], [], []
         self.h1, self.before_h1, self.og = 0, 0, set()
         self._skip, self._chrome, self._in_title, self._ld = 0, 0, False, None
+        self.links, self._a, self.meta_kw, self.imgs, self.q_heads, self._h = [], None, False, [], 0, None
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
@@ -74,16 +75,28 @@ class Page(html.parser.HTMLParser):
                 self.desc = a.get("content", "")
             elif n == "robots":
                 self.robots = a.get("content", "").lower()
+            elif n == "keywords":
+                self.meta_kw = True
         elif tag == "link":
             rel = a.get("rel", "").lower()
             if rel == "canonical":
                 self.canonical = a.get("href")
             elif rel == "alternate" and a.get("hreflang"):
                 self.alternates[a["hreflang"].lower()] = a.get("href")
-        elif tag == "title":
+        elif tag == "title" and not self._skip and not self.title:
             self._in_title = True
         elif tag == "h1":
             self.h1 += 1
+        elif tag == "a" and a.get("href") and not self._skip:
+            self._a = {"href": a["href"], "text": "", "nofollow": "nofollow" in a.get("rel", "").lower(),
+                       "hidden": a.get("aria-hidden", "") == "true",
+                       "label": a.get("aria-label", "") or a.get("title", "")}
+        elif tag == "img":
+            self.imgs.append({"src": a.get("src", ""), "alt": "alt" in a})  # alt="" is a valid decorative choice
+            if self._a is not None and not self._a["label"]:
+                self._a["label"] = a.get("alt", "").strip()  # image link: alt text is the anchor
+        if tag in ("h2", "h3"):
+            self._h = ""
         elif tag == "script":
             if a.get("type", "") == "application/ld+json":
                 self._ld = ""
@@ -97,6 +110,15 @@ class Page(html.parser.HTMLParser):
     def handle_endtag(self, tag):
         if tag == "title":
             self._in_title = False
+        elif tag == "a" and self._a is not None:
+            self._a["text"] = " ".join((self._a["text"].strip() or self._a["label"]).split())[:80]
+            del self._a["label"]
+            self.links.append(self._a)
+            self._a = None
+        elif tag in ("h2", "h3") and self._h is not None:
+            if self._h.strip().endswith("?"):
+                self.q_heads += 1
+            self._h = None
         elif tag == "script" and self._ld is not None:
             self.ld.append(self._ld)
             self._ld = None
@@ -111,6 +133,10 @@ class Page(html.parser.HTMLParser):
         elif self._ld is not None:
             self._ld += data
         elif not self._skip:
+            if self._a is not None:
+                self._a["text"] += data
+            if self._h is not None:
+                self._h += data
             w = re.findall(r"\w+", data)
             if not self.h1:
                 self.before_h1 += len(w)
@@ -168,7 +194,9 @@ def sitemap_urls(url, seen=None, errors=None):
     except ET.ParseError as e:
         errors.append(f"{url}: XML lỗi {e}")
         return []
-    locs = [e.text.strip() for e in root.iter() if e.tag.endswith("loc") and e.text]
+    # Only the page <loc> (sitemaps.org namespace); image:loc and video:loc are files, not pages.
+    locs = [e.text.strip() for e in root.iter()
+            if e.tag in ("loc", "{http://www.sitemaps.org/schemas/sitemap/0.9}loc") and e.text]
     SM["lastmod"] += sum(1 for e in root.iter() if e.tag.endswith("lastmod"))
     if root.tag.endswith("sitemapindex"):
         return [u for s in locs for u in sitemap_urls(s, seen, errors)]
@@ -196,7 +224,9 @@ def audit_page(url):
              noindex="noindex" in p.robots, h1=p.h1, words=len(p.words), before_h1=p.before_h1,
              bytes=len(r["body"]), wire=r.get("wire"), jsonld=sorted(types), bad_jsonld=bad_ld, scripts=p.scripts,
              cache=r["headers"].get("cf-cache-status"), cache_control=r["headers"].get("cache-control"),
-             encoding=r["headers"].get("content-encoding"), ttfb_ms=r.get("ttfb_ms"), hsts=r["headers"].get("strict-transport-security"))
+             encoding=r["headers"].get("content-encoding"), ttfb_ms=r.get("ttfb_ms"), hsts=r["headers"].get("strict-transport-security"),
+             links=p.links, q_heads=p.q_heads, imgs=len(p.imgs), imgs_no_alt=sum(1 for i in p.imgs if not i["alt"]),
+             imgs_jpg_png=sum(1 for i in p.imgs if re.search(r"\.(jpe?g|png)(\?|$)", i["src"], re.I)))
     f = d["flags"]
     if norm(r["url"]) != norm(url):
         f.append(f"sitemap chứa URL chuyển hướng tới {r['url']}")
@@ -208,8 +238,8 @@ def audit_page(url):
         f.append(f"canonical trỏ nơi khác: {canon}")
     if not d["title"]:
         f.append("thiếu title")
-    elif len(d["title"]) > 65:
-        f.append("title trên 65 ký tự")
+    elif len(d["title"]) > 60:
+        f.append("title trên 60 ký tự (dễ quá 600 px, bị cắt)")
     if not p.desc:
         f.append("thiếu description")
     elif len(p.desc) > 160:
@@ -230,6 +260,10 @@ def audit_page(url):
         f.append(f"thiếu {og}")
     if bad_ld:
         f.append(f"{bad_ld} khối JSON-LD không parse được")
+    if p.meta_kw:
+        f.append("còn meta keywords")
+    if d["imgs_no_alt"]:
+        f.append("có ảnh thiếu alt")
     return d, set(p.words)
 
 
@@ -350,6 +384,79 @@ def main():
         dup[key] = {k: v for k, v in g.items() if len(v) > 1}
     out["duplicates"] = dup
 
+    # Internal links. Only links on measured pages count, so inlinks/orphans/depth are exact only with --sample 0.
+    def same_site(x):
+        return urllib.parse.urlsplit(x).netloc.removeprefix("www.") == bare
+    measured = {norm(d["url"]) for d in pages if d.get("status") == 200}
+    inl, edges, link_issues, targets = collections.Counter(), collections.defaultdict(set), collections.defaultdict(list), {}
+    GENERIC = {"click here", "here", "read more", "learn more", "more", "xem thêm", "tại đây", "nhấp vào đây",
+               "chi tiết", "xem", "link", "shop now", "view", "details"}
+    anchors = collections.defaultdict(set)
+    for d in pages:
+        src = norm(d["url"])
+        for l in d.get("links") or []:
+            href = l["href"].strip()
+            if href.startswith(("#", "mailto:", "tel:", "javascript:", "sms:")):
+                continue
+            full = urllib.parse.urljoin(d.get("final") or d["url"], href).split("#")[0]
+            if not same_site(full):
+                continue
+            t, sp = norm(full), urllib.parse.urlsplit(full)
+            if src != t:
+                inl[t] += 1
+                edges[src].add(t)
+            ex = {"from": d["url"], "to": full, "anchor": l["text"]}
+            if sp.scheme == "http" and u.scheme == "https":
+                link_issues["liên kết nội bộ tới http"].append(ex)
+            if re.search(r"(^|&)(utm_|page=|ref=|sort=|fbclid)", sp.query):
+                link_issues["liên kết nội bộ có tham số"].append(ex)
+            if l["nofollow"]:
+                link_issues["nofollow trên liên kết nội bộ"].append(ex)
+            if not l["text"] and not l.get("hidden"):  # aria-hidden image link beside a text link is a valid card pattern
+                link_issues["anchor trống (không chữ, không aria-label)"].append(ex)
+            elif l["text"].lower().strip(" .:›»→") in GENERIC:
+                link_issues["anchor chung chung"].append(ex)
+            else:
+                anchors[l["text"].lower()].add(t)
+            if t not in measured and t not in targets:
+                targets[t] = full
+    for t, full in list(targets.items())[:300]:
+        r = fetch(full, follow=False)
+        st = r["status"] or r["error"]
+        if isinstance(st, int) and 300 <= st < 400:
+            link_issues["liên kết nội bộ tới chuyển hướng"].append({"to": full, "status": st, "location": r["headers"].get("location")})
+        elif not isinstance(st, int) or st >= 400:
+            link_issues["liên kết nội bộ tới trang lỗi"].append({"to": full, "status": st})
+    if len(targets) > 300:
+        out["errors"].append(f"chỉ kiểm 300/{len(targets)} đích liên kết nằm ngoài mẫu")
+    for txt, ts in anchors.items():
+        if len(ts) > 1 and len(txt) > 3:
+            link_issues["cùng anchor trỏ nhiều trang"].append({"anchor": txt, "to": sorted(ts)[:5]})
+    depth, frontier = {norm(base + "/"): 0}, [norm(base + "/")]
+    while frontier:
+        nxt = []
+        for x in frontier:
+            for y in edges.get(x, ()):
+                if y not in depth:
+                    depth[y] = depth[x] + 1
+                    nxt.append(y)
+        frontier = nxt
+    for d in pages:
+        n = norm(d["url"])
+        d["inlinks"], d["depth"] = inl.get(n, 0), depth.get(n)
+        d.pop("links", None)
+    full_crawl = not a.sample or a.sample >= len(rest)
+    ok200 = [d for d in pages if d.get("status") == 200 and norm(d["url"]) != norm(base + "/")]
+    out["orphans"] = [d["url"] for d in ok200 if not d["inlinks"]] if full_crawl else None
+    out["deep_pages"] = [d["url"] for d in pages if (d.get("depth") or 0) > 3]
+    out["unreached"] = [d["url"] for d in ok200 if d.get("depth") is None] if full_crawl else None
+    out["link_issues"] = {k: v[:50] for k, v in link_issues.items()}
+    out["link_issue_counts"] = {k: len(v) for k, v in link_issues.items()}
+    # Test with and without trailing slash; a 308 to the slash form is fine if that ends in 404.
+    nf_path = base + "/khong-co-trang-nay-" + str(rng.randint(10**5, 10**6)) + "/"
+    nf = fetch(nf_path)
+    out["not_found_status"] = nf["status"] or nf["error"]
+
     # Bots: a spoofed User-Agent shows User-Agent rules only, not rules keyed on the bot's real IP.
     deep = a.deep_url or max((d for d in pages if d.get("status") == 200), key=lambda d: d.get("words", 0), default={"url": base + "/"})["url"]
     rp = urllib.robotparser.RobotFileParser()
@@ -374,6 +481,11 @@ def main():
         issues.append(f"bản {other} trả 200, không chuyển về tên miền chính")
     if u.scheme == "https" and not home.get("hsts"):
         issues.append("thiếu HSTS")
+    for name in ("http", other):
+        if redirects[name]["status"] in (302, 303, 307):
+            issues.append(f"bản {name} chuyển hướng tạm {redirects[name]['status']}, nên là 301")
+    if out["not_found_status"] != 404:
+        issues.append(f"trang không tồn tại trả {out['not_found_status']}, không phải 404 (soft 404)")
     if not out["robots_sitemaps"]:
         issues.append("robots.txt không khai Sitemap")
     if urls and not SM["lastmod"]:
@@ -440,6 +552,14 @@ def main():
         print(f"| {k} | {v} |")
     for i in locale_issues[:15]:
         print(f"- {i}")
+    print("\n## Liên kết nội bộ\n")
+    if not full_crawl:
+        print("⚠️ Đo mẫu: số liên kết trỏ đến, mồ côi, độ sâu chỉ là cận dưới. Chạy --sample 0 để có số đúng.")
+    print(f"- Trang mồ côi (trong sitemap, không trang nào trỏ tới): {len(out['orphans']) if out['orphans'] is not None else 'chưa đo (mẫu)'}")
+    print(f"- Trang sâu hơn 3 lần nhấp: {len(out['deep_pages'])}; không tới được từ trang chủ: {len(out['unreached']) if out['unreached'] is not None else 'chưa đo'}")
+    print(f"- Trang không tồn tại trả: {out['not_found_status']}")
+    for k, v in sorted(out["link_issue_counts"].items(), key=lambda x: -x[1]):
+        print(f"- {k}: {v}")
     print("\n## Bot (User-Agent giả, không phải IP thật)\n\n| Bot | Vai trò | robots cho phép | Mạng (trang chủ, trang nội dung) | Mâu thuẫn |\n|---|---|---|---|---|")
     for b in bots:
         print(f"| {b['bot']} | {b['role']} | {b['robots_allows']} | {b.get('network', '-')} | {'CÓ' if b.get('conflict') else ''} |")

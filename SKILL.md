@@ -1,11 +1,13 @@
 ---
 name: seo-geo-audit
-description: Đo rồi sửa SEO và GEO (để trợ lý AI tìm thấy, hiểu đúng và trích dẫn) cho website mình vận hành, có số trước và sau, đưa lên web thật và kiểm lại. Dùng khi nói "tối ưu SEO", "tối ưu GEO", "SEO GEO", "audit SEO", "kiểm tra SEO", "web chưa lên Google", "Google chưa index", "AI không trích dẫn trang", "ChatGPT Perplexity không thấy web", "thêm JSON-LD", "schema markup", "structured data", "llms.txt", "hreflang", "canonical", "sitemap", "chặn bot AI", "AI crawler", "Search Console", "Bing Webmaster", "generative engine optimization", "AI search visibility", "SEO audit". Không dùng khi chỉ hỏi trang chậm, Core Web Vitals hay điểm Lighthouse mà không có mục tiêu tìm kiếm, gắn hoặc kiểm tracking, viết bài hay nghiên cứu từ khoá, chạy quảng cáo, hoặc audit site của người khác không có quyền vận hành.
+description: Đo rồi sửa SEO và GEO (để trợ lý AI tìm thấy, hiểu đúng và trích dẫn) cho website mình vận hành, có số trước và sau, đưa lên web thật và kiểm lại. Dùng khi nói "tối ưu SEO", "tối ưu GEO", "SEO GEO", "audit SEO", "kiểm tra SEO", "web chưa lên Google", "Google chưa index", "AI không trích dẫn trang", "ChatGPT Perplexity không thấy web", "thêm JSON-LD", "schema markup", "structured data", "llms.txt", "hreflang", "canonical", "sitemap", "chặn bot AI", "AI crawler", "Search Console", "Bing Webmaster", "generative engine optimization", "AI search visibility", "SEO audit", "audit toàn diện web", "liên kết nội bộ", "internal link", "E-E-A-T", "AEO", "SXO", "AI Overview", "featured snippet", "vì sao web không có đơn từ Google". Không dùng khi chỉ hỏi trang chậm, Core Web Vitals hay điểm Lighthouse mà không có mục tiêu tìm kiếm, gắn hoặc kiểm tracking, viết bài hay nghiên cứu từ khoá, chạy quảng cáo, hoặc audit site của người khác không có quyền vận hành.
 ---
 
 # /seo-geo-audit
 
-Đầu vào: domain đang chạy và repo của nó. Đầu ra: báo cáo số trước/sau, commit sửa lỗi, và danh sách việc người dùng phải tự bấm.
+Đầu vào: domain đang chạy và repo của nó. Đầu ra: báo cáo số trước/sau, một bảng vấn đề duy nhất + 10 việc đáng làm nhất, commit sửa lỗi (khi được yêu cầu sửa), và danh sách việc người dùng phải tự bấm.
+
+Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc được trang quan trọng không → độ tin cậy → rồi mới xếp ưu tiên. Phủ 5 cụm: SEO (kỹ thuật, on-page, liên kết), AEO (được trả lời), GEO/AIO (được AI trích dẫn), SXO (tìm thấy rồi có mua không). Tiêu chí chi tiết ở `checklist.md`.
 
 ## Dùng khi nào
 - Web đã chạy nhưng chưa rõ Google hoặc trợ lý AI thấy gì.
@@ -19,14 +21,27 @@ description: Đo rồi sửa SEO và GEO (để trợ lý AI tìm thấy, hiểu
 ## Đọc trước
 1. `AGENTS.md` hoặc `CLAUDE.md` của repo, cách deploy, file tiến độ.
 2. `reference.md` cạnh file này: bẫy đã gặp, danh sách bot, mẫu báo cáo. Đọc trước bước 1.
+3. `checklist.md`: tiêu chí A–H (kỹ thuật, liên kết nội bộ, on-page, tốc độ, JSON-LD, E-E-A-T, AEO/GEO, SXO). Đọc ở bước 3.
+
+## Luật chơi
+- Không nêu vấn đề nào mà trang hay file đã đọc không chứng minh được. Mỗi vấn đề: số trang bị ảnh hưởng, một URL thật, cách sửa cho đúng CMS/framework.
+- Bỏ qua: mật độ từ khoá, điểm ngữ nghĩa, "liên kết độc hại", disavow, `llms.txt` (không tính là lỗi). Ăn thịt từ khoá chỉ khi hai trang cùng ý định và cùng góc tiếp cận.
+- Nói bằng xác suất, không hứa thứ hạng.
 
 ## Các bước
+
+### 0. Hiểu doanh nghiệp, chọn trang chiến lược
+- Làm: từ `AGENTS.md`, file tiến độ, trang chủ, ghi 4 dòng: bán gì cho ai, CMS/framework, quốc gia và ngôn ngữ, cách kiếm tiền. Chỉ hỏi người dùng phần không tìm được.
+- Liệt kê mẫu trang (trang chủ, danh mục/bộ sưu tập, sản phẩm/dịch vụ, bài viết, trang tĩnh) và 5–20 **trang chiến lược** (trang cần xếp hạng và bán hàng). Cả cuộc audit đánh giá trên chúng trước.
+- Xong khi: có 4 dòng doanh nghiệp + danh sách mẫu trang và trang chiến lược.
 
 ### 1. Chốt phạm vi và đo mốc
 - Làm: xác nhận người dùng vận hành site. Ghi `git status`, không đụng file đang sửa dở. Chạy, không sửa gì trước khi có số:
   `python -X utf8 "SKILL_DIR/scripts/audit_seo_geo.py" https://domain --sample 0 --out "OUT_DIR/audit.json"`
   `SKILL_DIR` là thư mục chứa file này. `OUT_DIR` là thư mục tạm ngoài repo, luôn đặt đường dẫn trong ngoặc kép. `--sample 0` đo mọi URL, dùng khi sitemap dưới khoảng 2.000 URL. Lớn hơn thì `--sample 300`, script tự giữ 50 URL nông nhất. Mẫu ngẫu nhiên từng bỏ sót một trang gốc ngôn ngữ.
 - Đọc dòng cảnh báo đầu tiên. Có antivirus hoặc proxy chen giữa thì coi TTFB và dung lượng là số tương đối. Không có cảnh báo chưa chứng minh được là sạch: script chỉ thấy kết nối của Python, Chrome có thể bị chen khác đi, nên soát thêm request lạ trong Lighthouse ở bước 2.
+- Script đo cả liên kết nội bộ (trỏ đến chuyển hướng/lỗi, tham số, nofollow, anchor trống/chung chung, mồ côi, độ sâu, số link trỏ đến) và mã trang 404. Site vài trăm trang mất 10–20 phút: chạy nền.
+- Search Console "Pages" (đã index, chưa index, lý do): dùng nếu có quyền hoặc người dùng xuất file; không có thì ghi "cần dữ liệu".
 - Xong khi: có JSON mốc và nhớ rõ URL nào đã đo, URL nào chưa.
 
 ### 2. Đo tốc độ, dữ liệu thật
@@ -35,8 +50,8 @@ description: Đo rồi sửa SEO và GEO (để trợ lý AI tìm thấy, hiểu
 - CrUX, GA4, Search Console: dùng nếu có sẵn key hoặc quyền trong môi trường. Được thử gọi API công khai một lần không key. Không có thì ghi "chưa đo được, vì...". Không tự đăng nhập, không tạo tài khoản.
 - Xong khi: mỗi nguồn có số hoặc lý do thiếu.
 
-### 3. Soát phần script không thấy
-- Làm: đọc code sinh metadata, sitemap, i18n. Lấy mẫu không bắt hết trùng lặp. Mở thử trang mỗi ngôn ngữ, gồm cả trang danh sách: phần lớn thân bài trong `<main>` phải đúng ngôn ngữ khai ở `lang` và `hreflang`.
+### 3. Soát theo checklist và phần script không thấy
+- Làm: đi lần lượt mục A–H trong `checklist.md` trên từng mẫu trang, trang chiến lược trước. E-E-A-T (mục F) phải tự mở và đọc trang, không suy từ script. Đọc code sinh metadata, sitemap, i18n. Lấy mẫu không bắt hết trùng lặp. Mở thử trang mỗi ngôn ngữ, gồm cả trang danh sách: phần lớn thân bài trong `<main>` phải đúng ngôn ngữ khai ở `lang` và `hreflang`.
 - GEO: nội dung có trong HTML khi chưa chạy JS; câu trả lời đứng gần đầu trang, tính theo thứ tự trong HTML vì bot không thấy bố cục (cột `before_h1` trên 150 từ thì tìm nguyên nhân trong code); nguồn, tác giả, ngày, giấy phép hiện rõ; bot tìm kiếm AI vào được.
 - Cột `words` có thể tính cả mục lục trong thân bài, nên trang không bị báo mỏng chưa chắc đủ nội dung.
 - Thử lại bằng `curl.exe` các điểm Lighthouse báo xấu trước khi coi là lỗi, xem bảng báo sai trong `reference.md`.
@@ -47,10 +62,12 @@ description: Đo rồi sửa SEO và GEO (để trợ lý AI tìm thấy, hiểu
 - Mỗi lỗi ghi: mức độ (đã xác nhận hay mới là dấu hiệu), bằng chứng, có gì đang giảm nhẹ không. Ví dụ `www` trả 200 nhưng canonical đúng thì xếp thấp hơn. User-Agent giả chỉ là dấu hiệu, phải xác nhận ở bảng điều khiển CDN.
 - Ghi riêng mục "Không phải lỗi": thứ công cụ báo nhưng kiểm lại không đúng.
 - Không sửa thứ số đo cho thấy đã ổn. Tăng điểm nhỏ hơn độ dao động thì không gọi là cải thiện.
-- Xong khi: có bảng lỗi xếp hạng, và bảng "Không phải lỗi". Chỉ được yêu cầu audit thì dừng ở đây, viết báo cáo theo mẫu trong `reference.md`.
+- Bàn giao **một bảng duy nhất**: ưu tiên (1 = khẩn) · vấn đề · vì sao quan trọng · khuyến nghị chính xác · ví dụ (một URL thật) · số trang. Sắp theo tác động kinh doanh: trang bán hàng trước bài blog. Rồi chọn **10 hành động đáng làm nhất**.
+- Mục **"Cần dữ liệu thêm"**: thứ kỹ thuật không trả lời được (truy vấn nhiều hiển thị ít nhấp, từ khoá kinh doanh và độ khó, đối thủ thật trên truy vấn kinh doanh, backlink, câu hỏi "best/reviews/price/alternative to" mà AI nên trích dẫn), kèm nguồn lấy được (Search Console, GA4, công cụ từ khoá) và ai phải cấp quyền.
+- Xong khi: có bảng lỗi xếp hạng, top 10, bảng "Không phải lỗi", mục "Cần dữ liệu thêm". Chỉ được yêu cầu audit thì dừng ở đây, viết báo cáo theo mẫu trong `reference.md`.
 
 ### 5. Sửa trong code
-- JSON-LD chỉ khai điều có nguồn trong repo. Thêm `llms.txt` nếu sinh được từ dữ liệu thật.
+- JSON-LD chỉ khai điều có nguồn trong repo. `llms.txt` chỉ làm khi người dùng muốn, không tính là việc SEO.
 - Mỗi loại lỗi một commit, và **mỗi commit tự build được**: chạy build sau từng commit hoặc không tách bằng công cụ tự động.
 - File xác minh tên miền đặt trong thư mục tĩnh của repo, không chỉ chép tay lên server.
 - Thêm test cho JSON-LD và metadata theo mẫu test sẵn có.
@@ -99,6 +116,7 @@ description: Đo rồi sửa SEO và GEO (để trợ lý AI tìm thấy, hiểu
 
 | Ngày | Chuyện gì xảy ra | Đã sửa gì |
 |---|---|---|
+| 30/11/2026 | Người dùng đưa prompt "audit như nhà tư vấn SEO" + sơ đồ cụm SEO/AEO/GEO/AIO/SXO, muốn agent dùng được | v3: bước 0 doanh nghiệp + trang chiến lược, luật chơi, `checklist.md` A–H, script đo liên kết nội bộ + 404 + meta keywords + alt + câu hỏi h2/h3, bảng duy nhất + top 10 + "Cần dữ liệu thêm"; `llms.txt` không còn tính là lỗi. Ca thử: một shop POD WooCommerce + Next.js, 542 trang |
 | 06/11/2026 | Agent mới chạy thử bước 1 đến 4: tự tìm ra các lỗi đã biết và thêm vài lỗi mới. Lộ ra: mẫu 200 bỏ sót một trang gốc ngôn ngữ, thiếu lệnh Lighthouse, lỗi cấp site dễ bị bỏ qua, mẫu báo cáo không hợp ca chỉ audit | v2: `--sample 0`, thêm lệnh, mục lỗi cấp site, báo sai, mẫu báo cáo |
 | 06/11/2026 | Tạo từ một ca thật. Mới có 1 lần chạy thật, người dùng yêu cầu làm skill ngay | v1 |
 

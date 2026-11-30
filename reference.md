@@ -19,6 +19,11 @@ Mở ở bước 1 của `SKILL.md`. Rút từ một ca thật (11/2026, site n�
 | File xác minh bị xoá | `rsync --delete` sẽ xoá file chép tay lên server | Đặt trong thư mục tĩnh của repo |
 | Người dùng dán cả khối quay lại | Dán luôn lệnh rollback có `YYYYMMDD-HHMM`, may là lệnh lỗi trước khi chép | Khối rollback để riêng, ghi rõ "chỉ chạy khi lỗi", dùng tên bản sao lưu thật |
 | Đo và build cùng lúc | Máy bận làm sai số | Đo xong mới build |
+| Ảnh trong sitemap bị đếm là trang | `image:loc` bị đọc như `loc`, 1.451 file ảnh thành "trang thiếu title" (một shop WooCommerce + Next.js, 30/11) | Đã sửa script: chỉ lấy `loc` của sitemaps.org |
+| `<title>` của icon SVG | Next.js chèn `<svg><title>Close</title>` vào body, title bị nối dài, báo trùng sai | Đã sửa: chỉ lấy `<title>` đầu, ngoài SVG |
+| Thử 404 thiếu dấu `/` | Site `trailingSlash` trả 308 rồi mới 404, bị báo soft 404 | Đã sửa: thử URL có `/`, theo chuyển hướng |
+| Link ảnh thẻ sản phẩm `aria-hidden` | 2.322 "anchor trống" là link ảnh ẩn ngay cạnh link chữ cùng đích | Không phải lỗi; script bỏ qua link `aria-hidden` |
+| Phân trang canonical về trang 1 | `/shop/?page=2` canonical `/shop/`: sản phẩm chỉ có ở trang 2+ thành mồ côi (74% sản phẩm một shop POD) | Lỗi thật. Script không đi theo `?page=`; mồ côi nhiều thì mở trang phân trang kiểm canonical |
 | Cache HTML ở CDN | Bật cache làm mỗi lần deploy phải xoá bộ đệm, App Router có thể lẫn RSC | Chỉ gợi ý kèm chi phí đó. Với App Router, kiểm request RSC không nhận nhầm HTML đã cache và có đường quay lại |
 
 ## Đọc số tốc độ
@@ -82,7 +87,10 @@ Ngày đo: <ngày>. Trạng thái: <chỉ audit, chưa sửa / commit trên máy
 ## 2. Bảng số
 - Điều kiện đo (công cụ, phiên bản, số lần, máy, có gì chen giữa)
 - Web thật trước sửa | Cục bộ trước và sau | Dung lượng | Crawl | Bot | Nguồn chưa đo được và lý do
-## 3. Lỗi phát hiện, xếp theo tác động: mức độ (xác nhận / dấu hiệu), bằng chứng, giảm nhẹ, trạng thái (đã sửa + commit / chưa sửa)
+## 0. Doanh nghiệp (4 dòng) + mẫu trang + trang chiến lược
+## 3. Bảng vấn đề duy nhất: ưu tiên · vấn đề · vì sao quan trọng · khuyến nghị chính xác (theo CMS) · ví dụ URL thật · số trang · mức độ (xác nhận / dấu hiệu) · trạng thái
+## 3a. 10 hành động đáng làm nhất
+## 3d. Cần dữ liệu thêm: câu hỏi, nguồn, ai cấp quyền
 ## 3b. Không phải lỗi: công cụ báo gì, kiểm lại thấy gì
 ## 3c. Kết quả test nếu có sửa code
 ## 4. Chưa làm được và vì sao; đề xuất về nội dung
