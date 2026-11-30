@@ -96,7 +96,8 @@ Read the home page, About, Contact, Policies (returns, shipping, privacy, terms)
 ## I. Shops: Google's free channels
 
 - Product JSON-LD eligible for the free Shopping tab (`merchant_check.py`): single-price `Offer` or `ProductGroup` + `hasVariant`; has `shippingDetails`, `hasMerchantReturnPolicy`, `brand`, `gtin`/`mpn`/`sku`.
-- Whether free listings are enabled in Merchant Center: ask the user, do not sign up on their behalf.
+- Is Merchant Center already set up: search the project's progress/AGENTS files for `merchant`, `feed`, `g:id`, then ask the user. The script cannot see private accounts, so never conclude "not set up". Never sign up on the user's behalf.
+- If a feed exists: on-page price and availability must match the feed; review the Needs attention (disapproved) list from a user screenshot or granted access.
 
 ## Do not (per user request)
 

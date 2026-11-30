@@ -89,7 +89,8 @@ def main():
         print("\n⚠️ AggregateOffer (khoảng giá) hợp kết quả có giá thường, nhưng Google Shopping miễn phí lấy từ trang cần `Offer` một giá,"
               " hoặc `ProductGroup` + `hasVariant` mỗi biến thể một `Offer`. Hoặc dùng feed sản phẩm (plugin Woo) thay cho dữ liệu trên trang.")
     print("\nThiếu trường bắt buộc = không lên tab Shopping. Thiếu `shippingDetails`/`hasMerchantReturnPolicy` = mất dòng phí ship và đổi trả trong kết quả.")
-    print("Đăng ký Merchant Center (miễn phí), xác minh tên miền, bật 'free listings', chọn nguồn 'từ trang web' hoặc feed Woo.")
+    print("Script chỉ đọc trang công khai, KHÔNG biết shop đã có Merchant Center/feed chưa. Trước khi khuyên đăng ký: tìm 'merchant', 'feed', 'g:id' trong file tiến độ dự án, rồi hỏi người dùng.")
+    print("Đã có feed: dữ liệu trên trang vẫn cần khớp giá/còn hàng với feed (Google đối chiếu, lệch là sản phẩm bị từ chối).")
 
 
 if __name__ == "__main__":

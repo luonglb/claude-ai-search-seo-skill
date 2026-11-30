@@ -96,7 +96,8 @@ Sửa lỗi cú pháp. Không bao giờ xoá đánh giá, xếp hạng hợp l�
 ## I. Shop: kênh miễn phí của Google
 
 - Product JSON-LD đủ điều kiện tab Shopping miễn phí (`merchant_check.py`): `Offer` một giá hoặc `ProductGroup` + `hasVariant`; có `shippingDetails`, `hasMerchantReturnPolicy`, `brand`, `gtin`/`mpn`/`sku`.
-- Merchant Center đã bật free listings chưa: hỏi người dùng, không tự đăng ký.
+- Merchant Center đã có chưa: tìm `merchant`, `feed`, `g:id` trong file tiến độ/AGENTS của dự án, rồi hỏi người dùng. Script không thấy tài khoản riêng tư, không được tự kết luận "chưa có". Không tự đăng ký.
+- Đã có feed: giá, còn hàng trên trang phải khớp feed; xem mục Cần chú ý (sản phẩm bị từ chối) do người dùng chụp hoặc cấp quyền.
 
 ## Không làm (theo yêu cầu người dùng)
 
