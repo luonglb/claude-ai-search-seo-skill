@@ -5,10 +5,28 @@ Secrets never go in the repo or on screen:
   The refresh token is cached at ~/.seo-geo-audit/google-token.json (outside any repo).
 - Keys are read from environment variables by name; values are never printed.
 """
-import base64, hashlib, http.server, json, os, pathlib, secrets, sys, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser
+import base64, hashlib, http.server, json, os, pathlib, secrets, ssl, sys, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser
 
 TOKEN_DIR = pathlib.Path.home() / ".seo-geo-audit"
 SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly", "https://www.googleapis.com/auth/analytics.readonly"]
+
+
+def use_system_ca_if_missing():
+    """python.org Python on macOS has no CA certificates until "Install Certificates.command" is run, so every
+    HTTPS request fails with CERTIFICATE_VERIFY_FAILED. Fall back to the OS bundle. Never turns verification off."""
+    if sys.platform == "win32" or os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return None
+    p = ssl.get_default_verify_paths()
+    if p.cafile or p.capath:  # None when the configured file or folder does not exist
+        return None
+    for f in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt"):
+        if os.path.isfile(f):
+            os.environ["SSL_CERT_FILE"] = f  # OpenSSL reads it each time a default context is created
+            return f
+    return None
+
+
+use_system_ca_if_missing()  # same as audit_seo_geo.py; keep the two copies in sync
 
 
 def http_json(url, data=None, headers=None, method=None, timeout=60):

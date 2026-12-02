@@ -8,7 +8,7 @@ Sends GET requests only. Pretends to be each AI bot's User-Agent on two URLs, so
 only on sites you own or operate. Prints a Markdown summary and writes full JSON.
 A source that cannot be read is reported as an error, never as zero.
 """
-import argparse, collections, concurrent.futures as cf, datetime, gzip, html.parser, json, random, re, socket, ssl, statistics, sys, time
+import argparse, collections, concurrent.futures as cf, datetime, gzip, html.parser, json, os, random, re, socket, ssl, statistics, sys, time
 import urllib.error, urllib.parse, urllib.request, urllib.robotparser, xml.etree.ElementTree as ET, zlib
 
 UA = "seo-geo-audit/1.0"
@@ -19,6 +19,26 @@ BOTS = [("Googlebot", "search"), ("Bingbot", "search"), ("OAI-SearchBot", "searc
         ("GPTBot", "train"), ("ClaudeBot", "train"), ("CCBot", "train"), ("Bytespider", "train"), ("Amazonbot", "train"),
         ("Google-Extended", "token"), ("Applebot-Extended", "token")]
 PROXY_WORDS = ("kaspersky", "anti-virus", "antivirus", "avast", "avg ", "bitdefender", "eset", "fortinet", "zscaler", "netskope")
+
+
+def use_system_ca_if_missing():
+    """python.org Python on macOS has no CA certificates until "Install Certificates.command" is run, so every
+    HTTPS request fails with CERTIFICATE_VERIFY_FAILED. Fall back to the OS bundle. Never turns verification off."""
+    if sys.platform == "win32" or os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return None
+    p = ssl.get_default_verify_paths()
+    if p.cafile or p.capath:  # None when the configured file or folder does not exist
+        return None
+    for f in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt"):
+        if os.path.isfile(f):
+            os.environ["SSL_CERT_FILE"] = f  # OpenSSL reads it each time a default context is created
+            return f
+    return None
+
+
+use_system_ca_if_missing()
+CA_HINT = ("Python không có chứng chỉ gốc (CERTIFICATE_VERIFY_FAILED). macOS bản python.org: mở "
+           "\"/Applications/Python 3.x/Install Certificates.command\" hoặc chạy với SSL_CERT_FILE=/etc/ssl/cert.pem")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -428,6 +448,7 @@ def main():
         urls += sitemap_urls(s, errors=sm_errors)
     urls = list(dict.fromkeys(urls))
     out["sitemap_count"], out["sitemap_errors"] = len(urls), sm_errors
+    sitemap_read = bool(urls)
     if not urls:
         out["errors"].append("không đọc được URL nào từ sitemap, phần trang KHÔNG được đo")
         urls = [base + "/"]
@@ -553,18 +574,27 @@ def main():
     other = "www" if not host.startswith("www.") else "apex"
     if redirects[other]["status"] == 200:
         issues.append(f"bản {other} trả 200, không chuyển về tên miền chính")
-    if u.scheme == "https" and not home.get("hsts"):
+    if home.get("status") != 200:
+        out["errors"].append(f"trang chủ không đọc được ({home.get('status') or home.get('error')}), lỗi cấp site dựa trên trang chủ KHÔNG được đo")
+    elif u.scheme == "https" and not home.get("hsts"):
         issues.append("thiếu HSTS")
     for name in ("http", other):
         if redirects[name]["status"] in (302, 303, 307):
             issues.append(f"bản {name} chuyển hướng tạm {redirects[name]['status']}, nên là 301")
-    if out["not_found_status"] != 404:
+    # A source that could not be read is a measurement error, never a site issue.
+    if not isinstance(out["not_found_status"], int):
+        out["errors"].append(f"không đo được mã trang 404: {out['not_found_status']}")
+    elif out["not_found_status"] != 404:
         issues.append(f"trang không tồn tại trả {out['not_found_status']}, không phải 404 (soft 404)")
-    if not out["robots_sitemaps"]:
+    if rb["status"] == 200 and not out["robots_sitemaps"]:
         issues.append("robots.txt không khai Sitemap")
-    if urls and not SM["lastmod"]:
+    elif rb["status"] == 404:
+        issues.append("không có robots.txt (404)")
+    elif rb["status"] != 200:
+        out["errors"].append(f"không đọc được robots.txt: {out['robots_status']}")
+    if sitemap_read and not SM["lastmod"]:
         issues.append(f"sitemap không có lastmod (0/{len(urls)})")
-    if out["llms_txt"] != 200:
+    if isinstance(out["llms_txt"], int) and out["llms_txt"] != 200:
         issues.append("chưa có llms.txt (chuẩn tự nguyện, tác động chưa chắc)")
     if home.get("cache") == "DYNAMIC":
         issues.append("HTML không được cache ở CDN (DYNAMIC)")
@@ -612,12 +642,14 @@ def main():
         print(f"⚠️ Phần mềm chen giữa kết nối: {proxy}. Số TTFB, dung lượng và điểm tốc độ từ máy này không đáng tin.\n")
     for e in out["errors"] + sm_errors:
         print(f"⚠️ LỖI ĐO: {e}")
+    if "CERTIFICATE_VERIFY_FAILED" in json.dumps(out, ensure_ascii=False):
+        print(f"⚠️ {CA_HINT}")
     print(f"- TLS issuer: {out.get('tls_issuer')}")
     print(f"- robots.txt: {out['robots_status']}, Sitemap: {out['robots_sitemaps'] or 'KHÔNG KHAI'}, Cloudflare quản lý: {out['robots_managed_by_cloudflare']}")
     print(f"- Content-Signal: {out['content_signal'] or 'không có'}")
     print(f"- llms.txt: {out['llms_txt']}")
     print(f"- Chuyển hướng: {json.dumps(redirects, ensure_ascii=False)}")
-    print(f"- Sitemap: {len(urls)} URL, đã đo {len(pages)} ({len(ok)} trả 200)")
+    print(f"- Sitemap: {out['sitemap_count']} URL, đã đo {len(pages)} ({len(ok)} trả 200)")
     print(f"- JSON-LD: {sum(1 for d in ok if d.get('jsonld'))}/{len(ok)}; loại: {sorted({t for d in ok for t in d.get('jsonld', [])})}")
     ttfbs = [d["ttfb_ms"] for d in ok if d.get("ttfb_ms")]
     print(f"- TTFB trung vị từ máy này: {statistics.median(ttfbs) if ttfbs else 'không đo được'} ms (gồm kết nối, chỉ để so tương đối)")
