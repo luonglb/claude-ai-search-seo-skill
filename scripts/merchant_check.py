@@ -55,9 +55,11 @@ def main():
         raise SystemExit("Không thấy URL sản phẩm trong sitemap. Đổi --pattern.")
     random.seed(1)
     pick = random.sample(urls, min(a.sample, len(urls)))
-    miss, pages, no_ld = collections.Counter(), [], []
+    miss, pages, no_ld, failed = collections.Counter(), [], [], []
     for u in pick:
         r = A.fetch(u)
+        if r["status"] != 200:  # an unreadable page is a measurement error, not "no Product JSON-LD"
+            failed.append({"url": u, "status": r["status"] or r["error"]}); continue
         p = A.Page(); p.feed(r["body"].decode("utf-8", "replace"))
         found = []
         for b in p.ld:
@@ -78,9 +80,11 @@ def main():
         miss.update(m)
         pages.append({"url": u, "missing": m})
     n = len(pages)
-    json.dump({"checked": len(pick), "of": len(urls), "no_product_ld": no_ld, "pages": pages, "missing": dict(miss)},
+    json.dump({"checked": len(pick), "of": len(urls), "fetch_failed": failed, "no_product_ld": no_ld, "pages": pages, "missing": dict(miss)},
               open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"# Sẵn sàng cho Google Shopping (miễn phí)\n\nĐã kiểm {len(pick)}/{len(urls)} trang sản phẩm. Không có Product JSON-LD: {len(no_ld)}.\n")
+    if failed:
+        print(f"⚠️ LỖI ĐO: {len(failed)} trang không tải được (vd {failed[0]['url']}: {failed[0]['status']}), không tính vào bảng.\n")
     print("| Trường | Bắt buộc | Thiếu ở |\n|---|---|---:|")
     for f in REQUIRED + STRONG:
         print(f"| `{f}` | {'có' if f in REQUIRED else 'nên có'} | {miss.get(f, 0)}/{n} |")
