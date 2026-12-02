@@ -33,6 +33,10 @@ Xét trang chiến lược trước (trang bán hàng, danh mục, bộ sưu t�
 
 Lưu ý: script đọc HTML thô. Menu, footer dựng bằng JS sẽ không được đếm. Thấy nhiều trang mồ côi thì kiểm HTML thô trước khi kết luận.
 
+**Chèn link nội bộ an toàn:** không đặt anchor trong tiêu đề H1–H6, trong một link có sẵn hay trong chú thích ảnh; anchor là cụm đã có trong câu, không viết câu mới chỉ để chèn link. Mỗi link chèn ghi vào `changes.csv` để gỡ được.
+
+**WordPress:** đã cài Yoast, Rank Math, AIOSEO hay SEOPress thì sửa title/meta/canonical trong ô của chính plugin đó, không cài thêm plugin SEO thứ hai (hai plugin cùng in thẻ là lỗi trùng). Plugin có nhật ký 404 thì lấy danh sách 404 có lượt truy cập, đề xuất 301 tới trang khớp nhất, người dùng duyệt từng dòng.
+
 ## C. On-page, theo từng mẫu trang
 
 - **Title**: có, không trùng, ≤ ~600 px (khoảng 55–60 ký tự Latin), từ khoá chính ở đầu. Yếu tố on-page quan trọng nhất.
@@ -42,6 +46,10 @@ Lưu ý: script đọc HTML thô. Menu, footer dựng bằng JS sẽ không đư
 - **Ăn thịt từ khoá**: chỉ tính khi hai trang cùng ý định tìm kiếm **và** cùng góc tiếp cận.
 - **Meta keywords** còn thì xoá.
 - **Ảnh**: nặng hơn kích thước hiển thị, jpg/png thay vì WebP/AVIF, thiếu alt. Ưu tiên thấp.
+- **Ảnh và video là một phần nội dung**:
+  - Trang có video nhúng: cần `VideoObject` (xem bảng mục E) và lời thoại hoặc tóm tắt video bằng chữ trong HTML. Bot AI không xem video, chỉ đọc chữ. Lời thoại là khuyến nghị cho AI đọc, không phải yêu cầu của Google.
+  - Ảnh, video khớp từng bước của bài: bước nào khó làm theo bằng chữ thì có ảnh hoặc đoạn video của đúng bước đó, không phải ảnh minh hoạ chung.
+  - Trang chiến lược chưa có ảnh hay video thật (ảnh gốc, video tự quay): ghi vào **đề xuất**, không tính là lỗi. Không dùng ảnh AI hay ảnh kho để lấp chỗ.
 
 ## D. Tốc độ và di động
 
@@ -56,6 +64,9 @@ Lưu ý: script đọc HTML thô. Menu, footer dựng bằng JS sẽ không đư
 | Sản phẩm | `Product` + `Offer` (+ `MerchantReturnPolicy`, `shippingDetails` nếu có thật) | `name`, `image`, `offers.price`, `priceCurrency`, `availability` |
 | Bài viết | `BlogPosting` | tác giả thật, `datePublished`, `dateModified` |
 | Mọi trang con | `BreadcrumbList` | khớp breadcrumb hiển thị |
+| Trang có video nhúng | `VideoObject` | Google bắt buộc `name`, `thumbnailUrl`, `uploadDate`; nên có `description`, `contentUrl` (hoặc `embedUrl` nếu không có file gốc), `duration` |
+
+Nguồn yêu cầu video: developers.google.com/search/docs/appearance/structured-data/video (kiểm lại trước khi sửa code, danh sách có thể đổi).
 
 Sửa lỗi cú pháp. Không bao giờ xoá đánh giá, xếp hạng hợp lệ đang có. Không chế đánh giá, sao, FAQ.
 
@@ -67,6 +78,7 @@ Sửa lỗi cú pháp. Không bao giờ xoá đánh giá, xếp hạng hợp l�
 - Liên hệ, pháp lý, quyền riêng tư liên kết từ menu hoặc footer.
 - Bài viết có tác giả tên thật, ảnh, tiểu sử nói vì sao đáng tin. Không "nhóm biên tập", không tác giả bịa, không ảnh AI cho tác giả.
 - Ngày đăng, ngày cập nhật hiển thị.
+- Thông tin lỗi thời: đọc khối `stale_summary` và `pages[].stale` của script (năm cũ, `dateModified` quá 12 tháng). Đây là dấu hiệu, tự đọc câu trích rồi mới kết luận. Xử lý ở mục "Dọn nợ cũ" bước 4 `SKILL.md`.
 - Con số nhất quán giữa các trang (số năm, số khách, thời gian giao hàng).
 - Liên kết mạng xã hội hoạt động.
 - So sánh có ô "cách chúng tôi so sánh": tiêu chí, nguồn, ngày, tiết lộ affiliate.
@@ -80,6 +92,10 @@ Sửa lỗi cú pháp. Không bao giờ xoá đánh giá, xếp hạng hợp l�
 - Câu hỏi khách hay hỏi (size, giao bao lâu, đổi trả, chất liệu, in tên thế nào) có câu trả lời ngắn 40–60 từ ngay dưới tiêu đề dạng câu hỏi, trong HTML thô. Script: cột `q_heads`.
 - FAQ hiển thị thật trên trang thì được thêm `FAQPage`; không bịa FAQ chỉ để lấy rich result (Google gần như không còn hiện FAQ rich result cho site thương mại, vẫn có ích cho AI đọc).
 - Thực thể rõ: tên thương hiệu, sản phẩm, chất liệu, nơi in, viết nhất quán; `sameAs` nối các hồ sơ thật.
+- Đối chiếu `sameAs` với kênh thật:
+  - Lấy danh sách kênh (YouTube, TikTok, Facebook, Instagram, Pinterest, Threads…) từ file tiến độ hoặc `AGENTS.md` của dự án. Không tìm thấy thì hỏi người dùng, không đoán từ tên thương hiệu.
+  - Kênh có thật mà `sameAs` thiếu: **đề xuất thêm**. `sameAs` trỏ kênh chết hoặc không phải của mình: lỗi.
+  - Tên thương hiệu viết giống nhau trên site và mọi kênh (chữ hoa, dấu cách, dấu tiếng Việt). Lệch thì ghi đề xuất, việc sửa tên kênh do người dùng làm.
 - Bot tìm kiếm AI và bot mở trang vào được (bảng Bot). Bot huấn luyện để người dùng quyết.
 - Nhắc tên thương hiệu ngoài site (Reddit, Pinterest, báo, review) là tín hiệu GEO quan trọng nhưng là việc off-page: đưa vào đề xuất, không tính là lỗi kỹ thuật.
 - `llms.txt`: không tính là lỗi, không xếp vào top 10.

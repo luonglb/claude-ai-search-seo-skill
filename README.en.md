@@ -70,6 +70,7 @@ python -X utf8 scripts/audit_seo_geo.py https://your-site.example --sample 0 --o
 - **Per page:** title, description, canonical, `noindex`, h1, meta keywords, images without alt, question headings, Open Graph, JSON-LD, content present before JavaScript runs, HTML size.
 - **Internal links:** orphan pages, click depth from the home page, inbound link counts, links to redirects/errors/http/parameter URLs, internal `nofollow`, empty or generic anchors, a real 404 page.
 - **Multilingual:** two-way hreflang, whether language versions share the same body.
+- **Outdated content (signals, not errors):** old years in the body with a quote for a human to review, "since/founded" years kept apart, `dateModified` older than 12 months.
 - **AI bots:** `robots.txt` rules compared with the real response to each bot's User-Agent.
 
 ## Real data (free, you create the keys)

@@ -8,7 +8,7 @@ Sends GET requests only. Pretends to be each AI bot's User-Agent on two URLs, so
 only on sites you own or operate. Prints a Markdown summary and writes full JSON.
 A source that cannot be read is reported as an error, never as zero.
 """
-import argparse, collections, concurrent.futures as cf, gzip, html.parser, json, random, re, socket, ssl, statistics, sys, time
+import argparse, collections, concurrent.futures as cf, datetime, gzip, html.parser, json, random, re, socket, ssl, statistics, sys, time
 import urllib.error, urllib.parse, urllib.request, urllib.robotparser, xml.etree.ElementTree as ET, zlib
 
 UA = "seo-geo-audit/1.0"
@@ -62,6 +62,7 @@ class Page(html.parser.HTMLParser):
         self.h1, self.before_h1, self.og = 0, 0, set()
         self._skip, self._chrome, self._in_title, self._ld = 0, 0, False, None
         self.links, self._a, self.meta_kw, self.imgs, self.q_heads, self._h = [], None, False, [], 0, None
+        self.body_text, self.main_text, self._main, self.has_main, self.modified_meta = [], [], 0, False, None
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
@@ -71,6 +72,8 @@ class Page(html.parser.HTMLParser):
             n = a.get("name", "").lower()
             if a.get("property", "").lower() in ("og:title", "og:image"):
                 self.og.add(a["property"].lower())
+            if a.get("property", "").lower() == "article:modified_time":
+                self.modified_meta = a.get("content", "")
             if n == "description":
                 self.desc = a.get("content", "")
             elif n == "robots":
@@ -106,6 +109,9 @@ class Page(html.parser.HTMLParser):
             self._skip += 1
         if tag in self.CHROME:
             self._chrome += 1
+        if tag == "main":
+            self._main += 1
+            self.has_main = True
 
     def handle_endtag(self, tag):
         if tag == "title":
@@ -126,6 +132,8 @@ class Page(html.parser.HTMLParser):
             self._skip -= 1
         if tag in self.CHROME and self._chrome:
             self._chrome -= 1
+        if tag == "main" and self._main:
+            self._main -= 1
 
     def handle_data(self, data):
         if self._in_title:
@@ -137,6 +145,9 @@ class Page(html.parser.HTMLParser):
                 self._a["text"] += data
             if self._h is not None:
                 self._h += data
+            self.body_text.append(data)
+            if self._main:
+                self.main_text.append(data)
             w = re.findall(r"\w+", data)
             if not self.h1:
                 self.before_h1 += len(w)
@@ -169,6 +180,57 @@ def ld_gaps(node, out):
             out.update(k for k in ("author", "datePublished", "dateModified") if k not in node)
         for v in node.values():
             ld_gaps(v, out)
+
+
+def ld_modified(node, out):
+    """Collect every dateModified in JSON-LD."""
+    if isinstance(node, list):
+        for x in node:
+            ld_modified(x, out)
+    elif isinstance(node, dict):
+        if isinstance(node.get("dateModified"), str):
+            out.append(node["dateModified"])
+        for v in node.values():
+            ld_modified(v, out)
+
+
+def as_date(s):
+    m = re.match(r"\s*(\d{4})-(\d{2})-(\d{2})", s or "")
+    try:
+        return datetime.date(*map(int, m.groups())) if m else None
+    except ValueError:
+        return None
+
+
+# Outdated-content SIGNALS, not errors: an old year can be valid history, so a person reads each quote.
+YEAR = r"((?:19|20)\d\d)(?!\d)"
+STALE_PATTERNS = (
+    ("mốc từ năm", r"(?:\bsince|từ năm|\bfounded(?:\s+in)?|thành lập(?:\s+từ)?(?:\s+năm)?|\bestablished(?:\s+in)?|\best\.)\s*" + YEAR),
+    ("bản quyền", r"(?:©|\(c\)|\bcopyright)\s*(?:(?:19|20)\d\d\s*[-–]\s*)?" + YEAR),
+    ("năm cũ", r"(?:\b(?:năm|vào|in|as of|updated|cập nhật|during|tháng\s*\d{1,2}\s*(?:năm)?)\s+"
+               r"|\b\d{1,2}[/.-]\d{1,2}[/.-]|\b\d{1,2}/|\()" + YEAR),
+)
+
+
+def stale_signals(text, today=None, limit=10):
+    """Years <= this year - 2 in a dated context: [{kind, year, quote}]. Start years (since, founded) get their own kind."""
+    cutoff = (today or datetime.date.today()).year - 2
+    text = " ".join(text.split())
+    out, taken, seen = [], set(), set()
+    for kind, pat in STALE_PATTERNS:
+        for m in re.finditer(pat, text, re.I):
+            y = int(m.group(1))
+            if y < 1990 or y > cutoff or m.start(1) in taken:
+                continue
+            taken.add(m.start(1))  # "từ năm 2016" counts once, as a start year, not again as a plain year
+            a, b = max(0, m.start() - 70), min(len(text), m.end() + 70)
+            q = ("…" if a else "") + text[a:b].strip() + ("…" if b < len(text) else "")
+            q = q if len(q) <= 160 else q[:159] + "…"
+            if (kind, q) not in seen:
+                seen.add((kind, q))
+                out.append({"kind": kind, "year": y, "quote": q})
+    out.sort(key=lambda x: (x["kind"] == "mốc từ năm", x["year"]))
+    return out[:limit]
 
 
 def norm(u, base=None):
@@ -211,12 +273,13 @@ def audit_page(url):
         return d, None
     p = Page()
     p.feed(r["body"].decode("utf-8", "replace"))
-    types, bad_ld, gaps = set(), 0, set()
+    types, bad_ld, gaps, mods = set(), 0, set(), []
     for block in p.ld:
         try:
             node = json.loads(block)
             ld_types(node, types)
             ld_gaps(node, gaps)
+            ld_modified(node, mods)
         except ValueError:
             bad_ld += 1
     canon = norm(p.canonical, url) if p.canonical else None
@@ -264,6 +327,17 @@ def audit_page(url):
         f.append("còn meta keywords")
     if d["imgs_no_alt"]:
         f.append("có ảnh thiếu alt")
+    # Outdated content: text in <main>, or the whole body when the page has no <main>.
+    today = datetime.date.today()
+    sig = stale_signals(" ".join(p.main_text if p.has_main else p.body_text), today)
+    dates = [x for x in (as_date(v) for v in mods + [p.modified_meta]) if x]
+    modified = max(dates) if dates else None
+    old = bool(modified and (today - modified).days > 365)
+    if sig or modified:
+        d["stale"] = {"scope": "main" if p.has_main else "body", "signals": sig,
+                      "date_modified": modified.isoformat() if modified else None, "date_modified_old": old}
+    if old:
+        f.append(f"dateModified cũ hơn 12 tháng ({modified.isoformat()})")
     return d, set(p.words)
 
 
@@ -310,7 +384,7 @@ def flag_kind(f):
     """Group a page flag by type: drop the URL or count that varies per page."""
     for pat, label in ((r"^không trả 200", "không trả 200"), (r"^có \d+ thẻ h1", "số thẻ h1 khác 1"),
                        (r"^\d+ từ đứng trước h1", "trên 150 từ đứng trước h1"), (r"^HTML nặng", "HTML trên 500 KB"),
-                       (r"^\d+ khối JSON-LD", "JSON-LD không parse được")):
+                       (r"^\d+ khối JSON-LD", "JSON-LD không parse được"), (r"^dateModified cũ", "dateModified cũ hơn 12 tháng")):
         if re.match(pat, f):
             return label
     return f if f.startswith("thiếu og:") else f.split(":")[0]
@@ -517,6 +591,14 @@ def main():
             if h and h != u.netloc:
                 hosts[h] += 1
     out["third_party_scripts"] = hosts.most_common()
+    st = [d for d in pages if (d.get("stale") or {}).get("signals")]
+    out["stale_summary"] = {
+        "cutoff_year": datetime.date.today().year - 2,
+        "pages_with_signals": len(st),
+        "by_kind": dict(collections.Counter(s["kind"] for d in st for s in d["stale"]["signals"])),
+        "date_modified_old": [d["url"] for d in pages if (d.get("stale") or {}).get("date_modified_old")],
+        "note": "dấu hiệu để người duyệt, không phải lỗi; mốc từ năm/since/thành lập ghi riêng loại",
+    }
     proxy = [x for x in [str(out.get("tls_issuer", ""))] + list(hosts) if any(w in x.lower() for w in PROXY_WORDS)]
     out["measurement_warning"] = proxy
 
@@ -560,6 +642,16 @@ def main():
     print(f"- Trang không tồn tại trả: {out['not_found_status']}")
     for k, v in sorted(out["link_issue_counts"].items(), key=lambda x: -x[1]):
         print(f"- {k}: {v}")
+    ss = out["stale_summary"]
+    print(f"\n## Dấu hiệu nội dung lỗi thời (năm ≤ {ss['cutoff_year']}; để người duyệt, không phải lỗi)\n")
+    print(f"- Trang có dấu hiệu: {ss['pages_with_signals']}/{len(ok)}; theo loại: {ss['by_kind'] or 'không có'}")
+    print(f"- dateModified cũ hơn 12 tháng: {len(ss['date_modified_old'])} trang")
+    shown = 0
+    for d in st:
+        for s in d["stale"]["signals"]:
+            if s["kind"] != "mốc từ năm" and shown < 10:
+                print(f"  - {d['url']} [{s['kind']} {s['year']}] \"{s['quote']}\"")
+                shown += 1
     print("\n## Bot (User-Agent giả, không phải IP thật)\n\n| Bot | Vai trò | robots cho phép | Mạng (trang chủ, trang nội dung) | Mâu thuẫn |\n|---|---|---|---|---|")
     for b in bots:
         print(f"| {b['bot']} | {b['role']} | {b['robots_allows']} | {b.get('network', '-')} | {'CÓ' if b.get('conflict') else ''} |")

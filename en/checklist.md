@@ -33,6 +33,10 @@ Check strategic pages first (sales pages, categories, collections, service pages
 
 Note: the script reads raw HTML. Menus and footers built with JS will not be counted. If many pages show as orphans, check the raw HTML before concluding.
 
+**Insert internal links safely:** never put an anchor inside H1–H6 headings, an existing link or an image caption; the anchor is a phrase already in the sentence, do not write a new sentence just to hold a link. Log every inserted link in `changes.csv` so it can be undone.
+
+**WordPress:** if Yoast, Rank Math, AIOSEO or SEOPress is installed, edit title/meta/canonical in that plugin's own fields; do not install a second SEO plugin (two plugins printing the same tags is a duplicate error). If the plugin keeps a 404 log, take the 404s that get visits and propose a 301 to the closest matching page; the user approves each row.
+
 ## C. On-page, per page template
 
 - **Title**: present, not duplicated, ≤ ~600 px (about 55–60 Latin characters), main keyword first. The most important on-page factor.
@@ -42,6 +46,10 @@ Note: the script reads raw HTML. Menus and footers built with JS will not be cou
 - **Keyword cannibalization**: count it only when two pages share the same search intent **and** the same angle.
 - **Meta keywords**: remove if still present.
 - **Images**: heavier than display size, jpg/png instead of WebP/AVIF, missing alt. Low priority.
+- **Images and video are part of the content**:
+  - Page with an embedded video: needs `VideoObject` (see the table in section E) and a transcript or text summary of the video in the HTML. AI bots do not watch video, they read text. The transcript is a recommendation for AI reading, not a Google requirement.
+  - Images and video match each step of the article: a step that is hard to follow in words gets an image or video clip of that exact step, not a generic illustration.
+  - Strategic page with no real images or video (original photos, self-shot video): put it under **recommendations**, not as an error. Do not fill the gap with AI or stock images.
 
 ## D. Speed and mobile
 
@@ -56,6 +64,9 @@ Note: the script reads raw HTML. Menus and footers built with JS will not be cou
 | Product | `Product` + `Offer` (+ `MerchantReturnPolicy`, `shippingDetails` if they really exist) | `name`, `image`, `offers.price`, `priceCurrency`, `availability` |
 | Article | `BlogPosting` | real author, `datePublished`, `dateModified` |
 | Every subpage | `BreadcrumbList` | matches the visible breadcrumb |
+| Page with an embedded video | `VideoObject` | Google requires `name`, `thumbnailUrl`, `uploadDate`; recommends `description`, `contentUrl` (or `embedUrl` if there is no file URL), `duration` |
+
+Video requirements source: developers.google.com/search/docs/appearance/structured-data/video (recheck before changing code, the list can change).
 
 Fix syntax errors. Never remove existing valid reviews or ratings. Never fabricate reviews, stars, or FAQs.
 
@@ -67,6 +78,7 @@ Read the home page, About, Contact, Policies (returns, shipping, privacy, terms)
 - Contact, legal, privacy are linked from the menu or footer.
 - Articles have an author with a real name, photo, and a bio saying why they are credible. No "editorial team", no fake authors, no AI-generated author photos.
 - Published and updated dates are visible.
+- Outdated information: read the script's `stale_summary` and `pages[].stale` blocks (old years, `dateModified` older than 12 months). These are signals: read the quote yourself before concluding. Handle them under "Clean up old debt" in step 4 of `SKILL.md`.
 - Numbers are consistent across pages (years in business, customer count, delivery time).
 - Social links work.
 - Comparisons have a "how we compare" box: criteria, sources, date, affiliate disclosure.
@@ -80,6 +92,10 @@ Read the home page, About, Contact, Policies (returns, shipping, privacy, terms)
 - Questions customers often ask (size, delivery time, returns, material, how name printing works) have a short 40–60 word answer right under a question-style heading, in the raw HTML. Script: `q_heads` column.
 - If an FAQ is really displayed on the page, `FAQPage` may be added; do not invent FAQs just for rich results (Google almost no longer shows FAQ rich results for commercial sites, but they still help AI reading).
 - Clear entities: brand name, products, materials, print location, written consistently; `sameAs` links the real profiles.
+- Check `sameAs` against the real channels:
+  - Get the channel list (YouTube, TikTok, Facebook, Instagram, Pinterest, Threads…) from the project's progress file or `AGENTS.md`. If not found, ask the user; do not guess from the brand name.
+  - A real channel missing from `sameAs`: **recommend adding it**. `sameAs` pointing to a dead channel or one that is not yours: error.
+  - The brand name is written the same way on the site and every channel (capitals, spaces, Vietnamese diacritics). If it differs, add a recommendation; renaming a channel is the user's job.
 - AI search bots and page-fetch bots can get in (Bot table). Training bots are the user's decision.
 - Brand mentions off-site (Reddit, Pinterest, press, reviews) are an important GEO signal but are off-page work: put them in recommendations, not as technical errors.
 - `llms.txt`: not counted as an error, not placed in the top 10.

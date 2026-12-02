@@ -78,6 +78,7 @@ python -X utf8 scripts/audit_seo_geo.py https://your-site.example --sample 0 --o
 - **Từng trang:** title, description, canonical, `noindex`, h1, meta keywords, ảnh thiếu alt, tiêu đề dạng câu hỏi, Open Graph, JSON-LD, độ dày nội dung khi chưa chạy JS, dung lượng HTML.
 - **Liên kết nội bộ:** trang mồ côi, độ sâu từ trang chủ, số link trỏ đến, link tới chuyển hướng/lỗi/http/URL có tham số, `nofollow` nội bộ, anchor trống hoặc chung chung, trang 404 thật.
 - **Đa ngôn ngữ:** hreflang hai chiều, các bản ngôn ngữ có trùng thân bài không.
+- **Nội dung lỗi thời (dấu hiệu, không phải lỗi):** năm cũ trong thân bài kèm câu trích để người duyệt, mốc "từ năm/thành lập" tách riêng, `dateModified` quá 12 tháng.
 - **Bot AI:** so luật trong `robots.txt` với phản hồi thật khi gửi User-Agent của từng bot.
 
 ## Dữ liệu thật (miễn phí, cần bạn tạo key)

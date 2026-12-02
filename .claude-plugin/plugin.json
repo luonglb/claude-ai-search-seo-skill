@@ -1,6 +1,6 @@
 {
   "name": "seo-geo-audit",
-  "version": "3.1.0",
+  "version": "3.3.0",
   "description": "Audit SEO + GEO như nhà tư vấn: quét site, liên kết nội bộ, E-E-A-T, AEO/GEO/SXO, Search Console, đo hiện diện trên AI, gác deploy. Bản tiếng Việt.",
   "author": { "name": "luonglb" },
   "homepage": "https://github.com/luonglb/seo-geo-audit",

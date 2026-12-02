@@ -15,6 +15,7 @@ Mở ở bước 1 (nối dữ liệu) và bước 9 (theo dõi). Mọi nguồn 
 | Sản phẩm có đủ điều kiện lên tab Shopping miễn phí không | `merchant_check.py` | không cần gì |
 | Deploy vừa rồi có làm hỏng SEO không | `monitor.py` | không cần gì; báo Telegram nếu có `SEO_TELEGRAM_BOT_TOKEN` + `SEO_TELEGRAM_CHAT_ID` |
 | Sửa xong có hiệu quả không | `impact.py` | Search Console (OAuth) + file `changes.csv` |
+| Bài trên YouTube, TikTok, Instagram, X hiện trên Google bằng truy vấn nào | không có script, xem Search Console | platform property (mục dưới), người dùng tự thêm |
 | Tốc độ người dùng thật (số Google dùng) | `field_speed.py` | `GOOGLE_API_KEY` (không key thì hạn mức chung hay hết, HTTP 429) |
 
 Chạy mọi script với `python -X utf8 "SKILL_DIR/scripts/<tên>.py" --help` để xem tham số.
@@ -35,6 +36,14 @@ Chạy mọi script với `python -X utf8 "SKILL_DIR/scripts/<tên>.py" --help` 
 7. Tài khoản Google đó phải có quyền xem property Search Console (loại Domain: `sc-domain:example.com`) và property GA4 (số ở Admin → Property details).
 
 Không có OAuth: Search Console → Hiệu suất → Xuất → CSV. File xuất từ giao diện không có cặp truy vấn-trang, nên bản đồ từ khoá và ăn thịt từ khoá sẽ thiếu; ghi rõ trong báo cáo.
+
+## Search Console cho kênh mạng xã hội (platform property)
+Từ 07/2026 Search Console có loại property mới cho kênh mạng xã hội và video, gọi là platform property (thuộc tính nền tảng). Nó cho xem bài trên kênh được tìm thấy trên Google Search bằng truy vấn nào: lượt nhấp, lượt hiện, CTR, vị trí, theo từng bài. Có ích để xây thực thể đa kênh: biết kênh nào Google đang cho hiện.
+
+- Nền tảng hỗ trợ (theo tài liệu Google): **Instagram, TikTok, X, YouTube**. Threads và Facebook **chưa** có trong tài liệu chính thức, đừng hứa với người dùng.
+- Người dùng tự làm: search.google.com/search-console/welcome (hoặc ô chọn property → "Add property" (Thêm property)) → bấm "Add" (Thêm) cạnh nền tảng → làm theo bước xác minh và cấp quyền → "Go to property" (Đến property). Mỗi tài khoản kênh thêm một lần. Dữ liệu vài ngày sau mới có.
+- Giới hạn: chỉ số trên Google Search (và Discover, Google News nếu có), không phải lượt xem trong app. Tính năng mở dần, có thể chưa có ở mọi tài khoản. Mất kết nối thì phải xác minh lại.
+- Nguồn: developers.google.com/search/blog/2026/07/search-console-social-video-platforms · developers.google.com/search/blog/2026/07/platform-properties-social-video-guide · support.google.com/webmasters/answer/17148418 · hướng dẫn phân tích: developers.google.com/search/docs/monitor-debug/analyze-social-video-content (kiểm ngày 01/12/2026).
 
 ## Gemini (đo hiện diện trên AI)
 aistudio.google.com → Get API key → `GEMINI_API_KEY`. Gói miễn phí có giới hạn mỗi phút và mỗi ngày, script tự nghỉ 4 giây giữa câu. Tên model và hạn mức đổi theo thời gian: lỗi 404 model thì truyền `--model` mới. Kết quả chỉ đại diện cho Gemini có Google Search, không đại diện cho ChatGPT hay Perplexity: dùng `--manual` cho các app đó, mỗi tuần cùng bộ câu hỏi.
