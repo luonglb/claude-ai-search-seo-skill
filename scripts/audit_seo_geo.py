@@ -503,8 +503,8 @@ def main():
             if href.startswith(("#", "mailto:", "tel:", "javascript:", "sms:")):
                 continue
             full = urllib.parse.urljoin(d.get("final") or d["url"], href).split("#")[0]
-            if not same_site(full):
-                continue
+            if not same_site(full) or urllib.parse.urlsplit(full).path.startswith("/cdn-cgi/"):
+                continue  # /cdn-cgi/ is Cloudflare's own endpoint (e-mail obfuscation...), 404 without JS by design
             t, sp = norm(full), urllib.parse.urlsplit(full)
             if src != t:
                 inl[t] += 1
