@@ -18,7 +18,7 @@ Mở ở bước 1 (nối dữ liệu) và bước 9 (theo dõi). Mọi nguồn 
 | Bài trên YouTube, TikTok, Instagram, X hiện trên Google bằng truy vấn nào | không có script, xem Search Console | platform property (mục dưới), người dùng tự thêm |
 | Tốc độ người dùng thật (số Google dùng) | `field_speed.py` | `GOOGLE_API_KEY` (không key thì hạn mức chung hay hết, HTTP 429) |
 
-Chạy mọi script với `python -X utf8 "SKILL_DIR/scripts/<tên>.py" --help` để xem tham số.
+Chạy mọi script với `python3 -X utf8 "SKILL_DIR/scripts/<tên>.py" --help` để xem tham số (Windows: `python`).
 
 ## Google: Search Console + GA4 (một lần, khoảng 10 phút, người dùng tự làm)
 
@@ -31,6 +31,11 @@ Chạy mọi script với `python -X utf8 "SKILL_DIR/scripts/<tên>.py" --help` 
    ```powershell
    [Environment]::SetEnvironmentVariable("GOOGLE_OAUTH_CLIENT", "$env:USERPROFILE\.seo-geo-audit\oauth-client.json", "User")
    [Environment]::SetEnvironmentVariable("GOOGLE_API_KEY", "<dán key>", "User")
+   ```
+   macOS, Linux (zsh/bash): thêm vào `~/.zshrc` (hoặc `~/.bashrc`):
+   ```bash
+   export GOOGLE_OAUTH_CLIENT="$HOME/.seo-geo-audit/oauth-client.json"
+   export GOOGLE_API_KEY="<dán key>"
    ```
    Mở terminal mới. Lần đầu chạy `gsc_insights.py` trình duyệt bật lên xin quyền **chỉ đọc**; token lưu ở `~/.seo-geo-audit/google-token.json`.
 7. Tài khoản Google đó phải có quyền xem property Search Console (loại Domain: `sc-domain:example.com`) và property GA4 (số ở Admin → Property details).

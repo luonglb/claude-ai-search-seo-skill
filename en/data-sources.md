@@ -18,7 +18,7 @@ Open at step 1 (connect data) and step 9 (monitoring). Every source below is fre
 | Which queries bring up our YouTube, TikTok, Instagram, X posts on Google | no script, see Search Console | platform property (section below), added by the user |
 | Real-user speed (the numbers Google uses) | `field_speed.py` | `GOOGLE_API_KEY` (without a key the shared quota often runs out, HTTP 429) |
 
-Run any script with `python -X utf8 "SKILL_DIR/scripts/<name>.py" --help` to see its parameters.
+Run any script with `python3 -X utf8 "SKILL_DIR/scripts/<name>.py" --help` to see its parameters (Windows: `python`).
 
 ## Google: Search Console + GA4 (once, about 10 minutes, done by the user)
 
@@ -31,6 +31,11 @@ Run any script with `python -X utf8 "SKILL_DIR/scripts/<name>.py" --help` to see
    ```powershell
    [Environment]::SetEnvironmentVariable("GOOGLE_OAUTH_CLIENT", "$env:USERPROFILE\.seo-geo-audit\oauth-client.json", "User")
    [Environment]::SetEnvironmentVariable("GOOGLE_API_KEY", "<paste key>", "User")
+   ```
+   macOS, Linux (zsh/bash): add to `~/.zshrc` (or `~/.bashrc`):
+   ```bash
+   export GOOGLE_OAUTH_CLIENT="$HOME/.seo-geo-audit/oauth-client.json"
+   export GOOGLE_API_KEY="<paste key>"
    ```
    Open a new terminal. On the first run of `gsc_insights.py` a browser opens asking for **read-only** access; the token is saved at `~/.seo-geo-audit/google-token.json`.
 7. That Google account must have view access to the Search Console property (Domain type: `sc-domain:example.com`) and the GA4 property (ID under Admin → Property details).
