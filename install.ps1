@@ -40,7 +40,7 @@ foreach ($root in $roots) {
         Copy-Item (Join-Path $src $f) (Join-Path $dst $f) -Force
     }
     New-Item -ItemType Directory -Force (Join-Path $dst "scripts") | Out-Null
-    Copy-Item (Join-Path $cache "scripts\*.py") (Join-Path $dst "scripts") -Force
+    Copy-Item (Join-Path $src "scripts\*.py") (Join-Path $dst "scripts") -Force
     Write-Host "OK  $dst" -ForegroundColor Green
 }
 
