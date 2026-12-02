@@ -232,6 +232,9 @@ STALE_PATTERNS = (
 )
 
 
+LOW_KINDS = ("mốc từ năm", "năm trích dẫn")  # usually valid: start years and reference-list years
+
+
 def stale_signals(text, today=None, limit=10):
     """Years <= this year - 2 in a dated context: [{kind, year, quote}]. Start years (since, founded) get their own kind."""
     cutoff = (today or datetime.date.today()).year - 2
@@ -243,13 +246,16 @@ def stale_signals(text, today=None, limit=10):
             if y < 1990 or y > cutoff or m.start(1) in taken:
                 continue
             taken.add(m.start(1))  # "từ năm 2016" counts once, as a start year, not again as a plain year
+            k = kind
+            if kind == "năm cũ" and text[m.start(1) - 1:m.start(1)] == "(" and text[m.end(1):m.end(1) + 1] == ")":
+                k = "năm trích dẫn"  # "Tác giả (2011). Tên bài" in a reference list: a source year, not outdated text
             a, b = max(0, m.start() - 70), min(len(text), m.end() + 70)
             q = ("…" if a else "") + text[a:b].strip() + ("…" if b < len(text) else "")
             q = q if len(q) <= 160 else q[:159] + "…"
-            if (kind, q) not in seen:
-                seen.add((kind, q))
-                out.append({"kind": kind, "year": y, "quote": q})
-    out.sort(key=lambda x: (x["kind"] == "mốc từ năm", x["year"]))
+            if (k, q) not in seen:
+                seen.add((k, q))
+                out.append({"kind": k, "year": y, "quote": q})
+    out.sort(key=lambda x: (x["kind"] in LOW_KINDS, x["year"]))
     return out[:limit]
 
 
@@ -487,6 +493,9 @@ def main():
     GENERIC = {"click here", "here", "read more", "learn more", "more", "xem thêm", "tại đây", "nhấp vào đây",
                "chi tiết", "xem", "link", "shop now", "view", "details"}
     anchors = collections.defaultdict(set)
+    # Pagination and language-switch words point to a different page by design on every page.
+    NAV = {"next", "previous", "prev", "older", "newer", "next page", "previous page", "table of contents", "contents",
+           "mục sau", "mục trước", "bài sau", "bài trước", "trang sau", "trang trước", "mục lục", "chương sau", "chương trước"}
     for d in pages:
         src = norm(d["url"])
         for l in d.get("links") or []:
@@ -511,7 +520,7 @@ def main():
                 link_issues["anchor trống (không chữ, không aria-label)"].append(ex)
             elif l["text"].lower().strip(" .:›»→") in GENERIC:
                 link_issues["anchor chung chung"].append(ex)
-            else:
+            elif l["text"].lower().strip(" .:‹›«»←→") not in NAV:
                 anchors[l["text"].lower()].add(t)
             if t not in measured and t not in targets:
                 targets[t] = full
@@ -625,9 +634,10 @@ def main():
     out["stale_summary"] = {
         "cutoff_year": datetime.date.today().year - 2,
         "pages_with_signals": len(st),
+        "pages_to_review": sum(1 for d in st if any(x["kind"] not in LOW_KINDS for x in d["stale"]["signals"])),
         "by_kind": dict(collections.Counter(s["kind"] for d in st for s in d["stale"]["signals"])),
         "date_modified_old": [d["url"] for d in pages if (d.get("stale") or {}).get("date_modified_old")],
-        "note": "dấu hiệu để người duyệt, không phải lỗi; mốc từ năm/since/thành lập ghi riêng loại",
+        "note": "dấu hiệu để người duyệt, không phải lỗi; mốc từ năm/since/thành lập và năm trong danh mục trích dẫn \"(2011).\" ghi riêng loại",
     }
     proxy = [x for x in [str(out.get("tls_issuer", ""))] + list(hosts) if any(w in x.lower() for w in PROXY_WORDS)]
     out["measurement_warning"] = proxy
@@ -676,12 +686,12 @@ def main():
         print(f"- {k}: {v}")
     ss = out["stale_summary"]
     print(f"\n## Dấu hiệu nội dung lỗi thời (năm ≤ {ss['cutoff_year']}; để người duyệt, không phải lỗi)\n")
-    print(f"- Trang có dấu hiệu: {ss['pages_with_signals']}/{len(ok)}; theo loại: {ss['by_kind'] or 'không có'}")
+    print(f"- Trang có dấu hiệu: {ss['pages_with_signals']}/{len(ok)}, cần người đọc (bỏ mốc từ năm, năm trích dẫn): {ss['pages_to_review']}; theo loại: {ss['by_kind'] or 'không có'}")
     print(f"- dateModified cũ hơn 12 tháng: {len(ss['date_modified_old'])} trang")
     shown = 0
     for d in st:
         for s in d["stale"]["signals"]:
-            if s["kind"] != "mốc từ năm" and shown < 10:
+            if s["kind"] not in LOW_KINDS and shown < 10:
                 print(f"  - {d['url']} [{s['kind']} {s['year']}] \"{s['quote']}\"")
                 shown += 1
     print("\n## Bot (User-Agent giả, không phải IP thật)\n\n| Bot | Vai trò | robots cho phép | Mạng (trang chủ, trang nội dung) | Mâu thuẫn |\n|---|---|---|---|---|")
