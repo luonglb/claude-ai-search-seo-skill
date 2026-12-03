@@ -12,7 +12,7 @@ Vietnamese: [README.md](README.md). This repo ships two editions of the same ski
 
 1. Understands the business first: what you sell, to whom, and which pages must rank and sell (strategic pages).
 2. Takes a baseline with a read-only crawler, then measures speed with Lighthouse.
-3. Reviews the site against checklist A–H (`checklist.md`): technical, internal links, on-page, speed, JSON-LD, E-E-A-T, AEO/GEO, SXO.
+3. Reviews the site against checklist A–I (`checklist.md`): technical, internal links, on-page, speed, JSON-LD, E-E-A-T, AEO/GEO, SXO, shops (free Google channels).
 4. Ranks issues by business impact in one table + the 10 most worthwhile actions + a "needs more data" section, keeping unconfirmed signals and tool false positives apart.
 5. Fixes in code, re-measures, writes the report.
 6. Deploys only after you approve, then re-checks the live site.
@@ -52,6 +52,13 @@ curl -fsSL https://raw.githubusercontent.com/luonglb/seo-geo-audit/main/install.
 Install the seo-geo-audit-en skill from https://github.com/luonglb/seo-geo-audit following README.en.md (option 2), check that Python 3 is installed, then run an audit of my site: <your domain>
 ```
 
+**Option 4. git clone (if you want to edit the skill):**
+
+```bash
+git clone https://github.com/luonglb/seo-geo-audit.git ~/.seo-geo-audit/src
+mkdir -p ~/.claude/skills && ln -s ~/.seo-geo-audit/src/en ~/.claude/skills/seo-geo-audit-en
+```
+
 ## Use
 
 In Claude Code, type `/seo-geo-audit-en` or say "run an SEO GEO audit for my site".
@@ -59,10 +66,10 @@ In Claude Code, type `/seo-geo-audit-en` or say "run an SEO GEO audit for my sit
 Run the crawler alone:
 
 ```bash
-python -X utf8 scripts/audit_seo_geo.py https://your-site.example --sample 0 --out audit.json
+python3 -X utf8 scripts/audit_seo_geo.py https://your-site.example --sample 0 --out audit.json
 ```
 
-`--sample 0` checks every URL in the sitemap. For large sites use `--sample 300`.
+`--sample 0` checks every URL in the sitemap. For large sites use `--sample 300`. On Windows type `python` instead of `python3`.
 
 ## What the crawler checks
 
@@ -94,7 +101,7 @@ Extra scripts in `scripts/`; key setup in [en/data-sources.md](en/data-sources.m
 - **A spoofed User-Agent does not come from the bot's real IP,** so bot results are signals. Confirm in your CDN dashboard.
 - **No promise of rankings or AI citations.** `llms.txt` is a voluntary convention; no guarantee any bot reads it.
 - **Software in the middle of the connection,** such as antivirus, skews speed numbers. Re-test with PageSpeed Insights from another machine.
-- **Used for real on 2 sites so far** (a ~830-page bilingual Next.js book, a 542-page WooCommerce + Next.js print-on-demand store). Bot names and CDN menus change over time; check against the official docs.
+- **Used for real on 2 sites so far** (a ~830-page bilingual Next.js book, a 542-page WooCommerce + Next.js print-on-demand store). Steps 1 to 4 have been test-run by a fresh agent. Steps 5 to 8 come from real work and have not yet been test-run independently from the skill file. Bot names and CDN menus change over time; check against the official docs.
 
 ## Origin
 

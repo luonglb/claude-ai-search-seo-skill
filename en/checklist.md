@@ -15,7 +15,7 @@ Check strategic pages first (sales pages, categories, collections, service pages
 | Redirects | http→https and www↔apex in exactly one 301, no long-lived 302 | script: `redirects` |
 | 404 page | Returns a real 404 status, links back to strategic pages | script: `not_found_status` + open manually |
 | Subdomains, staging | Not open to Google | `site:` and Search Console |
-| Content only after JS | Compare raw HTML with the rendered page on each template. Most AI bots do not run JS | `curl.exe` vs. browser; `words` column |
+| Content only after JS | Compare raw HTML with the rendered page on each template. Most AI bots do not run JS | `curl` (PowerShell: `curl.exe`) vs. browser; `words` column |
 | Search Console | Only consider strategic pages in "Crawled/Discovered - currently not indexed" | needs the user to grant access or export a file |
 | Multilingual | Bidirectional hreflang, correct `html lang`, body in the correct language | script: `locale_issues` |
 

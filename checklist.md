@@ -15,7 +15,7 @@ Xét trang chiến lược trước (trang bán hàng, danh mục, bộ sưu t�
 | Chuyển hướng | http→https và www↔apex đúng một lần 301, không 302 kéo dài | script: `redirects` |
 | Trang 404 | Trả mã 404 thật, có liên kết về trang chiến lược | script: `not_found_status` + mở tay |
 | Subdomain, bản staging | Không mở cho Google | `site:` và Search Console |
-| Nội dung chỉ có sau JS | So HTML thô với trang đã render trên từng mẫu trang. Bot AI phần lớn không chạy JS | `curl.exe` so với trình duyệt; cột `words` |
+| Nội dung chỉ có sau JS | So HTML thô với trang đã render trên từng mẫu trang. Bot AI phần lớn không chạy JS | `curl` (PowerShell: `curl.exe`) so với trình duyệt; cột `words` |
 | Search Console | Chỉ xét trang chiến lược trong "Crawled/Discovered - currently not indexed" | cần người dùng cấp quyền hoặc xuất file |
 | Đa ngôn ngữ | hreflang hai chiều, `html lang` đúng, thân bài đúng ngôn ngữ | script: `locale_issues` |
 

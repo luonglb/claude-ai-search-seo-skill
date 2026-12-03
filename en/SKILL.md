@@ -23,7 +23,7 @@ Follow a consultant's order: understand the business → can Google read the imp
 ## Read first
 1. The repo's `AGENTS.md` or `CLAUDE.md`, the deploy method, the progress file.
 2. `reference.md` next to this file: known traps, bot list, report template. Read before step 1.
-3. `checklist.md`: criteria A–H (technical, internal links, on-page, speed, JSON-LD, E-E-A-T, AEO/GEO, SXO). Read at step 3.
+3. `checklist.md`: criteria A–I (technical, internal links, on-page, speed, JSON-LD, E-E-A-T, AEO/GEO, SXO, shops). Read at step 3.
 4. `data-sources.md`: free real data sources (Search Console, GA4, Gemini, Bing, CrUX, Merchant Center) and the 8 bundled scripts. Read at step 1 and step 9.
 
 ## Ground rules
@@ -40,8 +40,8 @@ Follow a consultant's order: understand the business → can Google read the imp
 
 ### 1. Lock scope and take a baseline
 - Do: confirm the user operates the site. Record `git status`, do not touch files that are mid-edit. Run, fix nothing before you have numbers:
-  `python -X utf8 "SKILL_DIR/scripts/audit_seo_geo.py" https://domain --sample 0 --out "OUT_DIR/audit.json"`
-  `SKILL_DIR` is the folder containing this file. `OUT_DIR` is a temp folder outside the repo; always put paths in double quotes. `--sample 0` measures every URL; use it when the sitemap has under about 2,000 URLs. Larger, use `--sample 300`; the script keeps the 50 shallowest URLs automatically. A random sample once missed a language root page.
+  `python3 -X utf8 "SKILL_DIR/scripts/audit_seo_geo.py" https://domain --sample 0 --out "OUT_DIR/audit.json"`
+  On Windows type `python` instead of `python3` (macOS has no `python` command). `SKILL_DIR` is the folder containing this file. `OUT_DIR` is a temp folder outside the repo; always put paths in double quotes. `--sample 0` measures every URL; use it when the sitemap has under about 2,000 URLs. Larger, use `--sample 300`; the script keeps the 50 shallowest URLs automatically. A random sample once missed a language root page.
 - Read the first warning line. If antivirus or a proxy sits in between, treat TTFB and size as relative numbers. No warning does not prove it is clean: the script only sees Python's connection, Chrome may be intercepted differently, so also check for unexpected requests in Lighthouse at step 2.
 - The script also measures internal links (pointing to redirects/errors, parameters, nofollow, empty/generic anchors, orphans, depth, inlink count), the 404 page status code, and outdated-content signals (`stale_summary`). A site with a few hundred pages takes 10–20 minutes: run it in the background.
 - Search Console "Pages" (indexed, not indexed, reason): use it if you have access or the user exports a file; otherwise write "needs data".
@@ -55,10 +55,10 @@ Follow a consultant's order: understand the business → can Google read the imp
 - Done when: each source has numbers or a reason they are missing.
 
 ### 3. Review against the checklist and what the script cannot see
-- Do: go through sections A–H in `checklist.md` on each page template, strategic pages first. E-E-A-T (section F) requires opening and reading the pages yourself, not inferring from the script. Read the code that generates metadata, sitemap, i18n. Sampling does not catch all duplicates. Open a page in each language, including listing pages: most of the body inside `<main>` must be in the language declared in `lang` and `hreflang`.
+- Do: go through sections A–I in `checklist.md` on each page template, strategic pages first. E-E-A-T (section F) requires opening and reading the pages yourself, not inferring from the script. Read the code that generates metadata, sitemap, i18n. Sampling does not catch all duplicates. Open a page in each language, including listing pages: most of the body inside `<main>` must be in the language declared in `lang` and `hreflang`.
 - GEO: content is in the HTML before JS runs; the answer sits near the top of the page, measured by order in the HTML because bots do not see the layout (if the `before_h1` column exceeds 150 words, find the cause in the code); sources, author, date, license are clearly visible; AI search bots can get in.
 - The `words` column may include a table of contents in the body, so a page not flagged as thin may still lack content.
-- Retest with `curl.exe` any point Lighthouse flags as bad before treating it as an error; see the false-positive table in `reference.md`.
+- Retest with `curl` (PowerShell: `curl.exe`) any point Lighthouse flags as bad before treating it as an error; see the false-positive table in `reference.md`.
 - Done when: each error has a URL or `file:line` as evidence.
 
 ### 4. Rank work by impact
@@ -70,7 +70,7 @@ Follow a consultant's order: understand the business → can Google read the imp
 - **Does the page keyword match real queries** (with Search Console): for each strategic page compare the keyword in the title with that page's own top-impression query. Record one of four: MATCH · MISMATCH (Google ranks the page for another query; fix title/H1 to the real query if the intent is right) · MISSING (title lacks the keyword) · NO DATA (under 30 impressions, do not conclude). MISMATCH pages in positions 4–20 go first.
 - Deliver **one single table**: priority (1 = urgent) · issue · why it matters · exact recommendation · example (one real URL) · page count. Sort by business impact: sales pages before blog posts. Then pick the **10 most worthwhile actions**.
 - SXO/CRO needs conversion numbers: this skill does not add tracking. To add or check conversion tracking, use the `bto-posthog` skill if the machine has it.
-- **Clean up old debt**: use the script's `stale_summary` and `pages[].stale` (years ≤ this year − 2 in a context like "năm 2016", "in 2019", "©"…, and `dateModified` older than 12 months). Read each quote yourself and drop valid history. A "since/founded/từ năm" year (kind `mốc từ năm`) is usually not an error. A figure with its year stated ("In 2018 there were 11,500 deaths…") is a valid citation; propose an update only when a newer number from a reliable source exists. For the rest: the AI drafts an update (old sentence → new sentence, source of the new figure), the user approves. **Never edit the content yourself.** For messy internal links see checklist section B.
+- **Clean up old debt**: use the script's `stale_summary` and `pages[].stale` (years ≤ this year − 2 in a context like "năm 2016", "in 2019", "©"…, and `dateModified` older than 12 months). Read each quote yourself and drop valid history. A "since/founded/từ năm" year (kind `mốc từ năm`) and a reference-list year "Author (2011)." (kind `năm trích dẫn`) are usually not errors; `pages_to_review` counts the pages left to read. A figure with its year stated ("In 2018 there were 11,500 deaths…") is a valid citation; propose an update only when a newer number from a reliable source exists. For the rest: the AI drafts an update (old sentence → new sentence, source of the new figure), the user approves. **Never edit the content yourself.** For messy internal links see checklist section B.
 - **"Needs more data"** section: what technical checks cannot answer (queries with high impressions and few clicks, business keywords and difficulty, real competitors on business queries, backlinks, "best/reviews/price/alternative to" questions the AI should cite), with the source to get it from (Search Console, GA4, keyword tool) and who must grant access.
 - Done when: you have the ranked error table, the top 10, the "Not an error" table, and the "Needs more data" section. If only an audit was requested, stop here and write the report using the template in `reference.md`.
 

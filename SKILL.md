@@ -21,7 +21,7 @@ Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc đ
 ## Đọc trước
 1. `AGENTS.md` hoặc `CLAUDE.md` của repo, cách deploy, file tiến độ.
 2. `reference.md` cạnh file này: bẫy đã gặp, danh sách bot, mẫu báo cáo. Đọc trước bước 1.
-3. `checklist.md`: tiêu chí A–H (kỹ thuật, liên kết nội bộ, on-page, tốc độ, JSON-LD, E-E-A-T, AEO/GEO, SXO). Đọc ở bước 3.
+3. `checklist.md`: tiêu chí A–I (kỹ thuật, liên kết nội bộ, on-page, tốc độ, JSON-LD, E-E-A-T, AEO/GEO, SXO, shop). Đọc ở bước 3.
 4. `data-sources.md`: nguồn dữ liệu thật miễn phí (Search Console, GA4, Gemini, Bing, CrUX, Merchant Center) và 8 script đi kèm. Đọc ở bước 1 và bước 9.
 
 ## Luật chơi
@@ -38,8 +38,8 @@ Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc đ
 
 ### 1. Chốt phạm vi và đo mốc
 - Làm: xác nhận người dùng vận hành site. Ghi `git status`, không đụng file đang sửa dở. Chạy, không sửa gì trước khi có số:
-  `python -X utf8 "SKILL_DIR/scripts/audit_seo_geo.py" https://domain --sample 0 --out "OUT_DIR/audit.json"`
-  `SKILL_DIR` là thư mục chứa file này. `OUT_DIR` là thư mục tạm ngoài repo, luôn đặt đường dẫn trong ngoặc kép. `--sample 0` đo mọi URL, dùng khi sitemap dưới khoảng 2.000 URL. Lớn hơn thì `--sample 300`, script tự giữ 50 URL nông nhất. Mẫu ngẫu nhiên từng bỏ sót một trang gốc ngôn ngữ.
+  `python3 -X utf8 "SKILL_DIR/scripts/audit_seo_geo.py" https://domain --sample 0 --out "OUT_DIR/audit.json"`
+  Windows gõ `python` thay `python3` (macOS không có lệnh `python`). `SKILL_DIR` là thư mục chứa file này. `OUT_DIR` là thư mục tạm ngoài repo, luôn đặt đường dẫn trong ngoặc kép. `--sample 0` đo mọi URL, dùng khi sitemap dưới khoảng 2.000 URL. Lớn hơn thì `--sample 300`, script tự giữ 50 URL nông nhất. Mẫu ngẫu nhiên từng bỏ sót một trang gốc ngôn ngữ.
 - Đọc dòng cảnh báo đầu tiên. Có antivirus hoặc proxy chen giữa thì coi TTFB và dung lượng là số tương đối. Không có cảnh báo chưa chứng minh được là sạch: script chỉ thấy kết nối của Python, Chrome có thể bị chen khác đi, nên soát thêm request lạ trong Lighthouse ở bước 2.
 - Script đo cả liên kết nội bộ (trỏ đến chuyển hướng/lỗi, tham số, nofollow, anchor trống/chung chung, mồ côi, độ sâu, số link trỏ đến), mã trang 404 và dấu hiệu nội dung lỗi thời (`stale_summary`). Site vài trăm trang mất 10–20 phút: chạy nền.
 - Search Console "Pages" (đã index, chưa index, lý do): dùng nếu có quyền hoặc người dùng xuất file; không có thì ghi "cần dữ liệu".
@@ -53,10 +53,10 @@ Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc đ
 - Xong khi: mỗi nguồn có số hoặc lý do thiếu.
 
 ### 3. Soát theo checklist và phần script không thấy
-- Làm: đi lần lượt mục A–H trong `checklist.md` trên từng mẫu trang, trang chiến lược trước. E-E-A-T (mục F) phải tự mở và đọc trang, không suy từ script. Đọc code sinh metadata, sitemap, i18n. Lấy mẫu không bắt hết trùng lặp. Mở thử trang mỗi ngôn ngữ, gồm cả trang danh sách: phần lớn thân bài trong `<main>` phải đúng ngôn ngữ khai ở `lang` và `hreflang`.
+- Làm: đi lần lượt mục A–I trong `checklist.md` trên từng mẫu trang, trang chiến lược trước. E-E-A-T (mục F) phải tự mở và đọc trang, không suy từ script. Đọc code sinh metadata, sitemap, i18n. Lấy mẫu không bắt hết trùng lặp. Mở thử trang mỗi ngôn ngữ, gồm cả trang danh sách: phần lớn thân bài trong `<main>` phải đúng ngôn ngữ khai ở `lang` và `hreflang`.
 - GEO: nội dung có trong HTML khi chưa chạy JS; câu trả lời đứng gần đầu trang, tính theo thứ tự trong HTML vì bot không thấy bố cục (cột `before_h1` trên 150 từ thì tìm nguyên nhân trong code); nguồn, tác giả, ngày, giấy phép hiện rõ; bot tìm kiếm AI vào được.
 - Cột `words` có thể tính cả mục lục trong thân bài, nên trang không bị báo mỏng chưa chắc đủ nội dung.
-- Thử lại bằng `curl.exe` các điểm Lighthouse báo xấu trước khi coi là lỗi, xem bảng báo sai trong `reference.md`.
+- Thử lại bằng `curl` (PowerShell: `curl.exe`) các điểm Lighthouse báo xấu trước khi coi là lỗi, xem bảng báo sai trong `reference.md`.
 - Xong khi: mỗi lỗi có URL hoặc `file:dòng` làm bằng chứng.
 
 ### 4. Xếp việc theo tác động
@@ -68,7 +68,7 @@ Làm theo trình tự nhà tư vấn: hiểu doanh nghiệp → Google đọc đ
 - **Từ khoá trang có khớp truy vấn thật không** (có Search Console): với mỗi trang chiến lược so từ khoá trong title với truy vấn nhiều hiển thị nhất của chính trang đó. Ghi một trong bốn: KHỚP · LỆCH (Google xếp trang cho truy vấn khác, sửa title/H1 theo truy vấn thật nếu đúng ý định) · THIẾU (title không có từ khoá) · CHƯA ĐỦ DỮ LIỆU (dưới 30 lượt hiển thị, không kết luận). Trang LỆCH ở vị trí 4–20 xếp lên đầu.
 - Bàn giao **một bảng duy nhất**: ưu tiên (1 = khẩn) · vấn đề · vì sao quan trọng · khuyến nghị chính xác · ví dụ (một URL thật) · số trang. Sắp theo tác động kinh doanh: trang bán hàng trước bài blog. Rồi chọn **10 hành động đáng làm nhất**.
 - SXO/CRO cần số chuyển đổi: skill này không gắn tracking. Gắn hoặc kiểm đo chuyển đổi thì dùng skill `bto-posthog` nếu máy có.
-- **Dọn nợ cũ**: dùng `stale_summary` và `pages[].stale` của script (năm ≤ năm nay − 2 trong ngữ cảnh "năm 2016", "in 2019", "©"…, và `dateModified` quá 12 tháng). Tự đọc từng câu trích, bỏ câu kể lịch sử hợp lệ; mốc "từ năm/since/thành lập" (loại `mốc từ năm`) thường không phải lỗi. Số liệu có ghi năm rõ ("Năm 2018 có 11.500 người…") là trích dẫn hợp lệ; chỉ đề xuất cập nhật khi đã có số mới hơn từ nguồn tin cậy. Câu còn lại: AI viết đoạn cập nhật đề xuất (câu cũ → câu mới, nguồn số liệu mới), người dùng duyệt. **Không tự sửa nội dung.** Liên kết nội bộ lộn xộn xem mục B của checklist.
+- **Dọn nợ cũ**: dùng `stale_summary` và `pages[].stale` của script (năm ≤ năm nay − 2 trong ngữ cảnh "năm 2016", "in 2019", "©"…, và `dateModified` quá 12 tháng). Tự đọc từng câu trích, bỏ câu kể lịch sử hợp lệ; mốc "từ năm/since/thành lập" (loại `mốc từ năm`) và năm trong danh mục tài liệu "Tác giả (2011)." (loại `năm trích dẫn`) thường không phải lỗi; `pages_to_review` đếm trang còn lại cần đọc. Số liệu có ghi năm rõ ("Năm 2018 có 11.500 người…") là trích dẫn hợp lệ; chỉ đề xuất cập nhật khi đã có số mới hơn từ nguồn tin cậy. Câu còn lại: AI viết đoạn cập nhật đề xuất (câu cũ → câu mới, nguồn số liệu mới), người dùng duyệt. **Không tự sửa nội dung.** Liên kết nội bộ lộn xộn xem mục B của checklist.
 - Mục **"Cần dữ liệu thêm"**: thứ kỹ thuật không trả lời được (truy vấn nhiều hiển thị ít nhấp, từ khoá kinh doanh và độ khó, đối thủ thật trên truy vấn kinh doanh, backlink, câu hỏi "best/reviews/price/alternative to" mà AI nên trích dẫn), kèm nguồn lấy được (Search Console, GA4, công cụ từ khoá) và ai phải cấp quyền.
 - Xong khi: có bảng lỗi xếp hạng, top 10, bảng "Không phải lỗi", mục "Cần dữ liệu thêm". Chỉ được yêu cầu audit thì dừng ở đây, viết báo cáo theo mẫu trong `reference.md`.
 

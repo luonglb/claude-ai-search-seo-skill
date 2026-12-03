@@ -12,7 +12,7 @@ GEO (Generative Engine Optimization) là làm cho trợ lý AI như ChatGPT, Per
 
 1. Hiểu doanh nghiệp trước: bán gì, cho ai, trang nào cần xếp hạng và bán hàng (trang chiến lược).
 2. Đo mốc bằng script chỉ đọc, rồi đo tốc độ bằng Lighthouse.
-3. Soát theo checklist A–H (`checklist.md`): kỹ thuật, liên kết nội bộ, on-page, tốc độ, JSON-LD, E-E-A-T, AEO/GEO, SXO.
+3. Soát theo checklist A–I (`checklist.md`): kỹ thuật, liên kết nội bộ, on-page, tốc độ, JSON-LD, E-E-A-T, AEO/GEO, SXO, shop (kênh miễn phí của Google).
 4. Xếp lỗi theo tác động kinh doanh thành một bảng duy nhất + 10 việc nên làm trước + mục "cần dữ liệu thêm"; tách riêng dấu hiệu chưa xác nhận và thứ công cụ báo sai.
 5. Sửa trong code, đo lại, viết báo cáo.
 6. Chỉ deploy khi bạn duyệt, rồi kiểm lại trên web thật.
@@ -67,10 +67,10 @@ Trong Claude Code, gõ `/seo-geo-audit` hoặc nói "tối ưu SEO GEO cho web c
 Chạy riêng script:
 
 ```bash
-python -X utf8 scripts/audit_seo_geo.py https://your-site.example --sample 0 --out audit.json
+python3 -X utf8 scripts/audit_seo_geo.py https://your-site.example --sample 0 --out audit.json
 ```
 
-`--sample 0` đo mọi URL trong sitemap. Site lớn thì dùng `--sample 300`.
+`--sample 0` đo mọi URL trong sitemap. Site lớn thì dùng `--sample 300`. Windows gõ `python` thay `python3`.
 
 ## Script kiểm gì
 

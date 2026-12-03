@@ -8,7 +8,7 @@ Sends GET requests only. Pretends to be each AI bot's User-Agent on two URLs, so
 only on sites you own or operate. Prints a Markdown summary and writes full JSON.
 A source that cannot be read is reported as an error, never as zero.
 """
-import argparse, collections, concurrent.futures as cf, datetime, gzip, html.parser, json, random, re, socket, ssl, statistics, sys, time
+import argparse, collections, concurrent.futures as cf, datetime, gzip, html.parser, json, os, random, re, socket, ssl, statistics, sys, time
 import urllib.error, urllib.parse, urllib.request, urllib.robotparser, xml.etree.ElementTree as ET, zlib
 
 UA = "seo-geo-audit/1.0"
@@ -19,6 +19,26 @@ BOTS = [("Googlebot", "search"), ("Bingbot", "search"), ("OAI-SearchBot", "searc
         ("GPTBot", "train"), ("ClaudeBot", "train"), ("CCBot", "train"), ("Bytespider", "train"), ("Amazonbot", "train"),
         ("Google-Extended", "token"), ("Applebot-Extended", "token")]
 PROXY_WORDS = ("kaspersky", "anti-virus", "antivirus", "avast", "avg ", "bitdefender", "eset", "fortinet", "zscaler", "netskope")
+
+
+def use_system_ca_if_missing():
+    """python.org Python on macOS has no CA certificates until "Install Certificates.command" is run, so every
+    HTTPS request fails with CERTIFICATE_VERIFY_FAILED. Fall back to the OS bundle. Never turns verification off."""
+    if sys.platform == "win32" or os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return None
+    p = ssl.get_default_verify_paths()
+    if p.cafile or p.capath:  # None when the configured file or folder does not exist
+        return None
+    for f in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt"):
+        if os.path.isfile(f):
+            os.environ["SSL_CERT_FILE"] = f  # OpenSSL reads it each time a default context is created
+            return f
+    return None
+
+
+use_system_ca_if_missing()
+CA_HINT = ("Python không có chứng chỉ gốc (CERTIFICATE_VERIFY_FAILED). macOS bản python.org: mở "
+           "\"/Applications/Python 3.x/Install Certificates.command\" hoặc chạy với SSL_CERT_FILE=/etc/ssl/cert.pem")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -212,6 +232,9 @@ STALE_PATTERNS = (
 )
 
 
+LOW_KINDS = ("mốc từ năm", "năm trích dẫn")  # usually valid: start years and reference-list years
+
+
 def stale_signals(text, today=None, limit=10):
     """Years <= this year - 2 in a dated context: [{kind, year, quote}]. Start years (since, founded) get their own kind."""
     cutoff = (today or datetime.date.today()).year - 2
@@ -223,13 +246,16 @@ def stale_signals(text, today=None, limit=10):
             if y < 1990 or y > cutoff or m.start(1) in taken:
                 continue
             taken.add(m.start(1))  # "từ năm 2016" counts once, as a start year, not again as a plain year
+            k = kind
+            if kind == "năm cũ" and text[m.start(1) - 1:m.start(1)] == "(" and text[m.end(1):m.end(1) + 1] == ")":
+                k = "năm trích dẫn"  # "Tác giả (2011). Tên bài" in a reference list: a source year, not outdated text
             a, b = max(0, m.start() - 70), min(len(text), m.end() + 70)
             q = ("…" if a else "") + text[a:b].strip() + ("…" if b < len(text) else "")
             q = q if len(q) <= 160 else q[:159] + "…"
-            if (kind, q) not in seen:
-                seen.add((kind, q))
-                out.append({"kind": kind, "year": y, "quote": q})
-    out.sort(key=lambda x: (x["kind"] == "mốc từ năm", x["year"]))
+            if (k, q) not in seen:
+                seen.add((k, q))
+                out.append({"kind": k, "year": y, "quote": q})
+    out.sort(key=lambda x: (x["kind"] in LOW_KINDS, x["year"]))
     return out[:limit]
 
 
@@ -428,6 +454,7 @@ def main():
         urls += sitemap_urls(s, errors=sm_errors)
     urls = list(dict.fromkeys(urls))
     out["sitemap_count"], out["sitemap_errors"] = len(urls), sm_errors
+    sitemap_read = bool(urls)
     if not urls:
         out["errors"].append("không đọc được URL nào từ sitemap, phần trang KHÔNG được đo")
         urls = [base + "/"]
@@ -466,6 +493,9 @@ def main():
     GENERIC = {"click here", "here", "read more", "learn more", "more", "xem thêm", "tại đây", "nhấp vào đây",
                "chi tiết", "xem", "link", "shop now", "view", "details"}
     anchors = collections.defaultdict(set)
+    # Pagination and language-switch words point to a different page by design on every page.
+    NAV = {"next", "previous", "prev", "older", "newer", "next page", "previous page", "table of contents", "contents",
+           "mục sau", "mục trước", "bài sau", "bài trước", "trang sau", "trang trước", "mục lục", "chương sau", "chương trước"}
     for d in pages:
         src = norm(d["url"])
         for l in d.get("links") or []:
@@ -473,8 +503,8 @@ def main():
             if href.startswith(("#", "mailto:", "tel:", "javascript:", "sms:")):
                 continue
             full = urllib.parse.urljoin(d.get("final") or d["url"], href).split("#")[0]
-            if not same_site(full):
-                continue
+            if not same_site(full) or urllib.parse.urlsplit(full).path.startswith("/cdn-cgi/"):
+                continue  # /cdn-cgi/ is Cloudflare's own endpoint (e-mail obfuscation...), 404 without JS by design
             t, sp = norm(full), urllib.parse.urlsplit(full)
             if src != t:
                 inl[t] += 1
@@ -490,7 +520,7 @@ def main():
                 link_issues["anchor trống (không chữ, không aria-label)"].append(ex)
             elif l["text"].lower().strip(" .:›»→") in GENERIC:
                 link_issues["anchor chung chung"].append(ex)
-            else:
+            elif l["text"].lower().strip(" .:‹›«»←→") not in NAV:
                 anchors[l["text"].lower()].add(t)
             if t not in measured and t not in targets:
                 targets[t] = full
@@ -553,18 +583,27 @@ def main():
     other = "www" if not host.startswith("www.") else "apex"
     if redirects[other]["status"] == 200:
         issues.append(f"bản {other} trả 200, không chuyển về tên miền chính")
-    if u.scheme == "https" and not home.get("hsts"):
+    if home.get("status") != 200:
+        out["errors"].append(f"trang chủ không đọc được ({home.get('status') or home.get('error')}), lỗi cấp site dựa trên trang chủ KHÔNG được đo")
+    elif u.scheme == "https" and not home.get("hsts"):
         issues.append("thiếu HSTS")
     for name in ("http", other):
         if redirects[name]["status"] in (302, 303, 307):
             issues.append(f"bản {name} chuyển hướng tạm {redirects[name]['status']}, nên là 301")
-    if out["not_found_status"] != 404:
+    # A source that could not be read is a measurement error, never a site issue.
+    if not isinstance(out["not_found_status"], int):
+        out["errors"].append(f"không đo được mã trang 404: {out['not_found_status']}")
+    elif out["not_found_status"] != 404:
         issues.append(f"trang không tồn tại trả {out['not_found_status']}, không phải 404 (soft 404)")
-    if not out["robots_sitemaps"]:
+    if rb["status"] == 200 and not out["robots_sitemaps"]:
         issues.append("robots.txt không khai Sitemap")
-    if urls and not SM["lastmod"]:
+    elif rb["status"] == 404:
+        issues.append("không có robots.txt (404)")
+    elif rb["status"] != 200:
+        out["errors"].append(f"không đọc được robots.txt: {out['robots_status']}")
+    if sitemap_read and not SM["lastmod"]:
         issues.append(f"sitemap không có lastmod (0/{len(urls)})")
-    if out["llms_txt"] != 200:
+    if isinstance(out["llms_txt"], int) and out["llms_txt"] != 200:
         issues.append("chưa có llms.txt (chuẩn tự nguyện, tác động chưa chắc)")
     if home.get("cache") == "DYNAMIC":
         issues.append("HTML không được cache ở CDN (DYNAMIC)")
@@ -595,9 +634,10 @@ def main():
     out["stale_summary"] = {
         "cutoff_year": datetime.date.today().year - 2,
         "pages_with_signals": len(st),
+        "pages_to_review": sum(1 for d in st if any(x["kind"] not in LOW_KINDS for x in d["stale"]["signals"])),
         "by_kind": dict(collections.Counter(s["kind"] for d in st for s in d["stale"]["signals"])),
         "date_modified_old": [d["url"] for d in pages if (d.get("stale") or {}).get("date_modified_old")],
-        "note": "dấu hiệu để người duyệt, không phải lỗi; mốc từ năm/since/thành lập ghi riêng loại",
+        "note": "dấu hiệu để người duyệt, không phải lỗi; mốc từ năm/since/thành lập và năm trong danh mục trích dẫn \"(2011).\" ghi riêng loại",
     }
     proxy = [x for x in [str(out.get("tls_issuer", ""))] + list(hosts) if any(w in x.lower() for w in PROXY_WORDS)]
     out["measurement_warning"] = proxy
@@ -612,12 +652,14 @@ def main():
         print(f"⚠️ Phần mềm chen giữa kết nối: {proxy}. Số TTFB, dung lượng và điểm tốc độ từ máy này không đáng tin.\n")
     for e in out["errors"] + sm_errors:
         print(f"⚠️ LỖI ĐO: {e}")
+    if "CERTIFICATE_VERIFY_FAILED" in json.dumps(out, ensure_ascii=False):
+        print(f"⚠️ {CA_HINT}")
     print(f"- TLS issuer: {out.get('tls_issuer')}")
     print(f"- robots.txt: {out['robots_status']}, Sitemap: {out['robots_sitemaps'] or 'KHÔNG KHAI'}, Cloudflare quản lý: {out['robots_managed_by_cloudflare']}")
     print(f"- Content-Signal: {out['content_signal'] or 'không có'}")
     print(f"- llms.txt: {out['llms_txt']}")
     print(f"- Chuyển hướng: {json.dumps(redirects, ensure_ascii=False)}")
-    print(f"- Sitemap: {len(urls)} URL, đã đo {len(pages)} ({len(ok)} trả 200)")
+    print(f"- Sitemap: {out['sitemap_count']} URL, đã đo {len(pages)} ({len(ok)} trả 200)")
     print(f"- JSON-LD: {sum(1 for d in ok if d.get('jsonld'))}/{len(ok)}; loại: {sorted({t for d in ok for t in d.get('jsonld', [])})}")
     ttfbs = [d["ttfb_ms"] for d in ok if d.get("ttfb_ms")]
     print(f"- TTFB trung vị từ máy này: {statistics.median(ttfbs) if ttfbs else 'không đo được'} ms (gồm kết nối, chỉ để so tương đối)")
@@ -644,12 +686,12 @@ def main():
         print(f"- {k}: {v}")
     ss = out["stale_summary"]
     print(f"\n## Dấu hiệu nội dung lỗi thời (năm ≤ {ss['cutoff_year']}; để người duyệt, không phải lỗi)\n")
-    print(f"- Trang có dấu hiệu: {ss['pages_with_signals']}/{len(ok)}; theo loại: {ss['by_kind'] or 'không có'}")
+    print(f"- Trang có dấu hiệu: {ss['pages_with_signals']}/{len(ok)}, cần người đọc (bỏ mốc từ năm, năm trích dẫn): {ss['pages_to_review']}; theo loại: {ss['by_kind'] or 'không có'}")
     print(f"- dateModified cũ hơn 12 tháng: {len(ss['date_modified_old'])} trang")
     shown = 0
     for d in st:
         for s in d["stale"]["signals"]:
-            if s["kind"] != "mốc từ năm" and shown < 10:
+            if s["kind"] not in LOW_KINDS and shown < 10:
                 print(f"  - {d['url']} [{s['kind']} {s['year']}] \"{s['quote']}\"")
                 shown += 1
     print("\n## Bot (User-Agent giả, không phải IP thật)\n\n| Bot | Vai trò | robots cho phép | Mạng (trang chủ, trang nội dung) | Mâu thuẫn |\n|---|---|---|---|---|")
