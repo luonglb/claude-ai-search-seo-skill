@@ -114,6 +114,13 @@ Sửa lỗi cú pháp. Không bao giờ xoá đánh giá, xếp hạng hợp l�
 - Product JSON-LD đủ điều kiện tab Shopping miễn phí (`merchant_check.py`): `Offer` một giá hoặc `ProductGroup` + `hasVariant`; có `shippingDetails`, `hasMerchantReturnPolicy`, `brand`, `gtin`/`mpn`/`sku`.
 - Merchant Center đã có chưa: tìm `merchant`, `feed`, `g:id` trong file tiến độ/AGENTS của dự án, rồi hỏi người dùng. Script không thấy tài khoản riêng tư, không được tự kết luận "chưa có". Không tự đăng ký.
 - Đã có feed: giá, còn hàng trên trang phải khớp feed; xem mục Cần chú ý (sản phẩm bị từ chối) do người dùng chụp hoặc cấp quyền.
+- **Phòng lỗi "Trình bày sai" (Misrepresentation)**, Google khoá cả tài khoản, mọi sản phẩm bị từ chối. Soát đủ 6 nhóm trước khi người dùng gửi xem xét:
+  1. **Một câu phí ship duy nhất**: thanh trên, hero, trang sp, giỏ, footer, trang Shipping nói cùng một điều kiện. Hai câu song song ("free ship mọi đơn" và "free từ 3 món") là đủ bị khoá.
+  2. **Giá gạch phải thật**: chỉ hiện "Was / Save / −x%" khi đợt sale có ngày hết; JSON-LD `priceValidUntil` và feed `sale_price_effective_date` ghi đúng ngày đó; hết hạn web tự bỏ giá gạch. Sản phẩm mới mở bán không gắn giá gạch (chưa từng bán ở giá gốc = giá ảo, FTC cũng cấm).
+  3. **Minh bạch chủ thể**: About, Contact, footer, Privacy, Terms nói rõ ai bán, ở nước nào, in/giao từ đâu; email trên tên miền shop (không dùng gmail), có thể thêm số điện thoại (ghi "chỉ nhắn tin" nếu đúng vậy); `Organization.contactPoint` khớp.
+  4. **Merchant Center khớp web**: thông tin doanh nghiệp, phí ship, chính sách trả hàng (điều kiện, thời hạn, ai trả phí) giống hệt câu chữ trên web. Xoá dịch vụ ship thử nghiệm bị bỏ quên (vd phí lạ 2.999 USD).
+  5. **Feed thật sự mới**: kiểm `Last-Modified` của URL feed và ngày trong item, đừng tin "đã sửa code". Feed dựng trong tiến trình web có thể làm web hết RAM, bị khởi động lại, file không bao giờ được ghi; dựng feed bằng tiến trình riêng.
+  6. **Gửi xem xét đúng một lần**, sau khi web, feed và Merchant Center đã khớp và Google đã tải lại feed (bấm Tìm nạp ngay). Gửi khi chưa xong mà bị từ chối thì phải chờ lâu hơn. AI không bấm nút này.
 
 ## Không làm (theo yêu cầu người dùng)
 

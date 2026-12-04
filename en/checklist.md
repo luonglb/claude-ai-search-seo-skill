@@ -114,6 +114,13 @@ Read the home page, About, Contact, Policies (returns, shipping, privacy, terms)
 - Product JSON-LD eligible for the free Shopping tab (`merchant_check.py`): single-price `Offer` or `ProductGroup` + `hasVariant`; has `shippingDetails`, `hasMerchantReturnPolicy`, `brand`, `gtin`/`mpn`/`sku`.
 - Is Merchant Center already set up: search the project's progress/AGENTS files for `merchant`, `feed`, `g:id`, then ask the user. The script cannot see private accounts, so never conclude "not set up". Never sign up on the user's behalf.
 - If a feed exists: on-page price and availability must match the feed; review the Needs attention (disapproved) list from a user screenshot or granted access.
+- **Prevent "Misrepresentation"**: Google suspends the whole account and disapproves every product. Check all 6 groups before the user requests a review:
+  1. **One shipping sentence**: announcement bar, hero, product page, cart, footer and Shipping page state the same condition. Two parallel claims ("free shipping on every order" and "free on 3+ items") are enough to get suspended.
+  2. **Strike-through prices must be real**: show "Was / Save / −x%" only during a sale with an end date; JSON-LD `priceValidUntil` and feed `sale_price_effective_date` carry that date; the site drops the strike-through itself after it. New products get no strike-through (never sold at the "original" price = fake reference price, also an FTC issue).
+  3. **Who is selling**: About, Contact, footer, Privacy, Terms say who sells, from which country, where items are printed/shipped from; email on the shop domain (not gmail), optionally a phone (say "text only" if that is the case); `Organization.contactPoint` matches.
+  4. **Merchant Center matches the site**: business info, shipping cost, return policy (conditions, window, who pays) say exactly what the site says. Delete forgotten test shipping services (e.g. an odd 2,999 USD rate).
+  5. **The feed is really fresh**: check the feed URL's `Last-Modified` and dates inside items; don't trust "code is fixed". A feed built inside the web process can run it out of memory, get it restarted, and never write the file; build the feed in a separate process.
+  6. **Request review exactly once**, after site, feed and Merchant Center agree and Google has refetched the feed (Fetch now). A rejected early request means a longer wait. The AI never clicks this.
 
 ## Do not (per user request)
 
