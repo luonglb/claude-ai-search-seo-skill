@@ -1,9 +1,9 @@
 ---
-name: seo-geo-audit-en
-description: Measure, then fix SEO and GEO (so AI assistants find, understand and cite the site) for a website you operate, with before and after numbers, ship to the live site and verify. Use when the user says "SEO audit", "audit SEO", "check SEO", "optimize SEO", "optimize GEO", "SEO GEO", "site not on Google", "site not indexed by Google", "Google not indexing", "AI does not cite the page", "ChatGPT or Perplexity can't find the site", "add JSON-LD", "schema markup", "structured data", "llms.txt", "hreflang", "canonical", "sitemap", "block AI bots", "AI crawler", "Search Console", "Bing Webmaster", "generative engine optimization", "AI search visibility", "full site audit", "internal links", "internal link", "E-E-A-T", "AEO", "SXO", "AI Overview", "featured snippet", "why no orders from Google". Do not use when the question is only about slow pages, Core Web Vitals or Lighthouse scores with no search goal, adding or checking tracking, writing content or keyword research, running ads, or auditing someone else's site you have no right to operate.
+name: ai-search-seo-en
+description: Get a website ranking on Google and cited by ChatGPT, Perplexity and Gemini. Measure, fix and verify on the live site: technical SEO, on-page, internal links, JSON-LD, speed, Search Console, Merchant Center (Shopping, Misrepresentation suspensions) and GEO/AEO, with before and after numbers. Use when the user says "SEO audit", "audit SEO", "check SEO", "optimize SEO", "optimize GEO", "SEO GEO", "site not on Google", "site not indexed by Google", "Google not indexing", "AI does not cite the page", "ChatGPT or Perplexity can't find the site", "add JSON-LD", "schema markup", "structured data", "llms.txt", "hreflang", "canonical", "sitemap", "block AI bots", "AI crawler", "Search Console", "Bing Webmaster", "generative engine optimization", "AI search visibility", "full site audit", "internal links", "internal link", "E-E-A-T", "AEO", "SXO", "AI Overview", "featured snippet", "why no orders from Google". Do not use when the question is only about slow pages, Core Web Vitals or Lighthouse scores with no search goal, adding or checking tracking, writing content or keyword research, running ads, or auditing someone else's site you have no right to operate.
 ---
 
-# /seo-geo-audit-en
+# /ai-search-seo-en
 
 Script messages are printed in Vietnamese; report to the user in their language.
 

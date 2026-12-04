@@ -1,12 +1,12 @@
 # One-line installer for Windows PowerShell 5.1+.
-#   Vietnamese:  irm https://raw.githubusercontent.com/luonglb/seo-geo-audit/main/install.ps1 | iex
-#   English:     $env:SEO_LANG="en"; irm https://raw.githubusercontent.com/luonglb/seo-geo-audit/main/install.ps1 | iex
+#   Vietnamese:  irm https://raw.githubusercontent.com/luonglb/claude-ai-search-seo-skill/main/install.ps1 | iex
+#   English:     $env:SEO_LANG="en"; irm https://raw.githubusercontent.com/luonglb/claude-ai-search-seo-skill/main/install.ps1 | iex
 # Installs the skill for Claude Code (~\.claude\skills) and, if Codex is present, for Codex (~\.codex\skills).
 # Run it again to update. It only writes inside those two skill folders and ~\.seo-geo-audit\repo.
 $ErrorActionPreference = "Stop"
 $H = if ($env:SEO_INSTALL_HOME) { $env:SEO_INSTALL_HOME } else { $HOME }
 $lang = if ($env:SEO_LANG -eq "en") { "en" } else { "vi" }
-$repoUrl = if ($env:SEO_REPO) { $env:SEO_REPO } else { "https://github.com/luonglb/seo-geo-audit.git" }
+$repoUrl = if ($env:SEO_REPO) { $env:SEO_REPO } else { "https://github.com/luonglb/claude-ai-search-seo-skill.git" }
 $cache = Join-Path $H ".seo-geo-audit\repo"
 
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -29,7 +29,7 @@ if (Test-Path (Join-Path $cache ".git")) {
 }
 
 $src = if ($lang -eq "en") { Join-Path $cache "en" } else { $cache }
-$name = if ($lang -eq "en") { "seo-geo-audit-en" } else { "seo-geo-audit" }
+$name = if ($lang -eq "en") { "ai-search-seo-en" } else { "ai-search-seo" }
 $roots = @(Join-Path $H ".claude\skills")
 if (Test-Path (Join-Path $H ".codex")) { $roots += Join-Path $H ".codex\skills" }
 

@@ -1,10 +1,23 @@
 {
-  "name": "seo-geo-audit-en",
-  "version": "3.3.0",
-  "description": "Consultant-grade SEO + GEO audit: full-site crawl, internal links, E-E-A-T, AEO/GEO/SXO, Search Console insights, AI visibility tracking, deploy guard. English edition.",
-  "author": { "name": "luonglb" },
-  "homepage": "https://github.com/luonglb/seo-geo-audit",
-  "repository": "https://github.com/luonglb/seo-geo-audit",
+  "name": "ai-search-seo-en",
+  "version": "3.4.0",
+  "description": "SEO + GEO skill for Claude Code: rank on Google and get cited by ChatGPT, Perplexity, Gemini. Measure, fix, verify: technical SEO, internal links, JSON-LD, Search Console, Merchant Center, AEO/GEO/SXO. English edition.",
+  "author": {
+    "name": "luonglb"
+  },
+  "homepage": "https://github.com/luonglb/claude-ai-search-seo-skill",
+  "repository": "https://github.com/luonglb/claude-ai-search-seo-skill",
   "license": "MIT",
-  "keywords": ["seo", "geo", "aeo", "audit", "search-console", "json-ld"]
+  "keywords": [
+    "seo",
+    "geo",
+    "aeo",
+    "ai-search",
+    "llm-seo",
+    "claude-code-skill",
+    "search-console",
+    "merchant-center",
+    "json-ld",
+    "schema-markup"
+  ]
 }

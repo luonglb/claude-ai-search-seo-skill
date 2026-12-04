@@ -1,9 +1,9 @@
 ---
-name: seo-geo-audit
-description: Đo rồi sửa SEO và GEO (để trợ lý AI tìm thấy, hiểu đúng và trích dẫn) cho website mình vận hành, có số trước và sau, đưa lên web thật và kiểm lại. Dùng khi nói "tối ưu SEO", "tối ưu GEO", "SEO GEO", "audit SEO", "kiểm tra SEO", "web chưa lên Google", "Google chưa index", "AI không trích dẫn trang", "ChatGPT Perplexity không thấy web", "thêm JSON-LD", "schema markup", "structured data", "llms.txt", "hreflang", "canonical", "sitemap", "chặn bot AI", "AI crawler", "Search Console", "Bing Webmaster", "generative engine optimization", "AI search visibility", "SEO audit", "audit toàn diện web", "liên kết nội bộ", "internal link", "E-E-A-T", "AEO", "SXO", "AI Overview", "featured snippet", "vì sao web không có đơn từ Google". Không dùng khi chỉ hỏi trang chậm, Core Web Vitals hay điểm Lighthouse mà không có mục tiêu tìm kiếm, gắn hoặc kiểm tracking, viết bài hay nghiên cứu từ khoá, chạy quảng cáo, hoặc audit site của người khác không có quyền vận hành.
+name: ai-search-seo
+description: Đưa website lên Google và được ChatGPT, Perplexity, Gemini trích dẫn. Đo, sửa rồi kiểm lại trên web thật SEO kỹ thuật, on-page, liên kết nội bộ, JSON-LD, tốc độ, Search Console, Merchant Center (Shopping, lỗi Trình bày sai) và GEO/AEO, có số trước và sau. Dùng khi nói "tối ưu SEO", "tối ưu GEO", "SEO GEO", "audit SEO", "kiểm tra SEO", "web chưa lên Google", "Google chưa index", "AI không trích dẫn trang", "ChatGPT Perplexity không thấy web", "thêm JSON-LD", "schema markup", "structured data", "llms.txt", "hreflang", "canonical", "sitemap", "chặn bot AI", "AI crawler", "Search Console", "Bing Webmaster", "generative engine optimization", "AI search visibility", "SEO audit", "audit toàn diện web", "liên kết nội bộ", "internal link", "E-E-A-T", "AEO", "SXO", "AI Overview", "featured snippet", "vì sao web không có đơn từ Google", "Merchant Center bị khoá", "Trình bày sai", "Misrepresentation", "sản phẩm bị từ chối", "AI search SEO". Không dùng khi chỉ hỏi trang chậm, Core Web Vitals hay điểm Lighthouse mà không có mục tiêu tìm kiếm, gắn hoặc kiểm tracking, viết bài hay nghiên cứu từ khoá, chạy quảng cáo, hoặc audit site của người khác không có quyền vận hành.
 ---
 
-# /seo-geo-audit
+# /ai-search-seo
 
 Đầu vào: domain đang chạy và repo của nó. Đầu ra: báo cáo số trước/sau, một bảng vấn đề duy nhất + 10 việc đáng làm nhất, commit sửa lỗi (khi được yêu cầu sửa), và danh sách việc người dùng phải tự bấm.
 

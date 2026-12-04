@@ -1,4 +1,4 @@
-# Tham khảo cho seo-geo-audit
+# Tham khảo cho ai-search-seo
 
 Mở ở bước 1 của `SKILL.md`. Rút từ một ca thật (11/2026, site nội dung tĩnh Next.js, Cloudflare, tự deploy lên VPS, vài trăm trang).
 

@@ -1,17 +1,17 @@
 {
-  "name": "seo-geo-audit",
+  "name": "ai-search-seo",
   "description": "SEO + GEO audit skill for Claude Code (Vietnamese and English editions)",
   "owner": {
     "name": "luonglb"
   },
   "plugins": [
     {
-      "name": "seo-geo-audit",
+      "name": "ai-search-seo",
       "source": "./",
       "description": "SEO + GEO audit skill (Vietnamese)"
     },
     {
-      "name": "seo-geo-audit-en",
+      "name": "ai-search-seo-en",
       "source": "./en",
       "description": "SEO + GEO audit skill (English)"
     }

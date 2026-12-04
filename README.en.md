@@ -1,12 +1,14 @@
-# seo-geo-audit
+# ai-search-seo: SEO + GEO skill for Claude Code, rank on Google and get cited by ChatGPT
+
+> Renamed from `seo-geo-audit` (04/12/2026). If you installed the old one, delete `~/.claude/skills/seo-geo-audit` and reinstall.
 
 A skill for Claude Code and Codex: audit and fix SEO and GEO for a website you operate, with before and after numbers.
 
 GEO (Generative Engine Optimization) means making AI assistants such as ChatGPT, Gemini, Perplexity and Claude find, understand and cite your pages.
 
-![seo-geo-audit overview](docs/overview-en.png)
+![ai-search-seo overview](docs/overview-en.png)
 
-Vietnamese: [README.md](README.md). This repo ships two editions of the same skill: `seo-geo-audit` (Vietnamese) and `seo-geo-audit-en` (English, in `en/`). The scripts are shared; their console messages are in Vietnamese, and the agent reports to you in your language.
+Vietnamese: [README.md](README.md). This repo ships two editions of the same skill: `ai-search-seo` (Vietnamese) and `ai-search-seo-en` (English, in `en/`). The scripts are shared; their console messages are in Vietnamese, and the agent reports to you in your language.
 
 ## What the skill does
 
@@ -26,35 +28,35 @@ Needs Python 3 (the scripts use only the standard library) and Claude Code or Co
 **Option 1. Inside Claude Code (plugin), easiest:**
 
 ```text
-/plugin marketplace add luonglb/seo-geo-audit
-/plugin install seo-geo-audit-en@seo-geo-audit
+/plugin marketplace add luonglb/claude-ai-search-seo-skill
+/plugin install ai-search-seo-en@ai-search-seo
 ```
 
-Update: `/plugin marketplace update seo-geo-audit`.
+Update: `/plugin marketplace update ai-search-seo`.
 
 **Option 2. One line, installs for both Claude Code and Codex.** Run again to update.
 
 Windows PowerShell:
 
 ```powershell
-$env:SEO_LANG="en"; irm https://raw.githubusercontent.com/luonglb/seo-geo-audit/main/install.ps1 | iex
+$env:SEO_LANG="en"; irm https://raw.githubusercontent.com/luonglb/claude-ai-search-seo-skill/main/install.ps1 | iex
 ```
 
 macOS, Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/luonglb/seo-geo-audit/main/install.sh | SEO_LANG=en bash
+curl -fsSL https://raw.githubusercontent.com/luonglb/claude-ai-search-seo-skill/main/install.sh | SEO_LANG=en bash
 ```
 
 **Option 3. Let the AI install it.** Paste into Claude Code or Codex:
 
 ```text
-Install the seo-geo-audit-en skill from https://github.com/luonglb/seo-geo-audit following README.en.md (option 2), check that Python 3 is installed, then run an audit of my site: <your domain>
+Install the ai-search-seo-en skill from https://github.com/luonglb/claude-ai-search-seo-skill following README.en.md (option 2), check that Python 3 is installed, then run an audit of my site: <your domain>
 ```
 
 ## Use
 
-In Claude Code, type `/seo-geo-audit-en` or say "run an SEO GEO audit for my site".
+In Claude Code, type `/ai-search-seo-en` or say "run an SEO GEO audit for my site".
 
 Run the crawler alone:
 

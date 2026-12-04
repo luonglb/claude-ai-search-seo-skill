@@ -1,10 +1,23 @@
 {
-  "name": "seo-geo-audit",
-  "version": "3.3.0",
-  "description": "Audit SEO + GEO như nhà tư vấn: quét site, liên kết nội bộ, E-E-A-T, AEO/GEO/SXO, Search Console, đo hiện diện trên AI, gác deploy. Bản tiếng Việt.",
-  "author": { "name": "luonglb" },
-  "homepage": "https://github.com/luonglb/seo-geo-audit",
-  "repository": "https://github.com/luonglb/seo-geo-audit",
+  "name": "ai-search-seo",
+  "version": "3.4.0",
+  "description": "Skill SEO + GEO cho Claude Code: đưa web lên Google và được ChatGPT, Perplexity, Gemini trích dẫn. Đo, sửa, kiểm lại: SEO kỹ thuật, liên kết nội bộ, JSON-LD, Search Console, Merchant Center, AEO/GEO/SXO. Bản tiếng Việt.",
+  "author": {
+    "name": "luonglb"
+  },
+  "homepage": "https://github.com/luonglb/claude-ai-search-seo-skill",
+  "repository": "https://github.com/luonglb/claude-ai-search-seo-skill",
   "license": "MIT",
-  "keywords": ["seo", "geo", "aeo", "audit", "search-console", "json-ld"]
+  "keywords": [
+    "seo",
+    "geo",
+    "aeo",
+    "ai-search",
+    "llm-seo",
+    "claude-code-skill",
+    "search-console",
+    "merchant-center",
+    "json-ld",
+    "schema-markup"
+  ]
 }

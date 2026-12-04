@@ -1,12 +1,14 @@
-# seo-geo-audit
+# ai-search-seo: skill SEO + GEO cho Claude Code, đưa web lên Google và ChatGPT
+
+> Đổi tên từ `seo-geo-audit` (04/12/2026). Đã cài bản cũ: xoá thư mục `~/.claude/skills/seo-geo-audit` rồi cài lại.
 
 Skill cho Claude Code: đo rồi sửa SEO và GEO của website bạn đang vận hành, có số trước và sau.
 
 GEO (Generative Engine Optimization) là làm cho trợ lý AI như ChatGPT, Perplexity, Claude tìm thấy, hiểu đúng và trích dẫn trang của bạn.
 
-![Tổng quan skill seo-geo-audit v3](docs/overview.png)
+![Tổng quan skill ai-search-seo v3](docs/overview.png)
 
-**English:** see [README.en.md](README.en.md). An English edition of the skill (`seo-geo-audit-en`) is included.
+**English:** see [README.en.md](README.en.md). An English edition of the skill (`ai-search-seo-en`) is included.
 
 ## Skill làm gì
 
@@ -26,24 +28,24 @@ Cần Python 3 (script chỉ dùng thư viện chuẩn) và Claude Code hoặc C
 **Cách 1. Trong Claude Code (plugin), dễ nhất.** Gõ lần lượt:
 
 ```text
-/plugin marketplace add luonglb/seo-geo-audit
-/plugin install seo-geo-audit@seo-geo-audit
+/plugin marketplace add luonglb/claude-ai-search-seo-skill
+/plugin install ai-search-seo@ai-search-seo
 ```
 
-Bản tiếng Anh: `/plugin install seo-geo-audit-en@seo-geo-audit`. Cập nhật: `/plugin marketplace update seo-geo-audit`.
+Bản tiếng Anh: `/plugin install ai-search-seo-en@ai-search-seo`. Cập nhật: `/plugin marketplace update ai-search-seo`.
 
 **Cách 2. Một dòng lệnh, cài cho cả Claude Code và Codex.** Chạy lại để cập nhật.
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/luonglb/seo-geo-audit/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/luonglb/claude-ai-search-seo-skill/main/install.ps1 | iex
 ```
 
 macOS, Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/luonglb/seo-geo-audit/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/luonglb/claude-ai-search-seo-skill/main/install.sh | bash
 ```
 
 Bản tiếng Anh: thêm `$env:SEO_LANG="en";` trước lệnh PowerShell, hoặc `SEO_LANG=en` trước `bash`.
@@ -51,18 +53,18 @@ Bản tiếng Anh: thêm `$env:SEO_LANG="en";` trước lệnh PowerShell, hoặ
 **Cách 3. Nhờ AI tự cài.** Dán vào Claude Code hoặc Codex:
 
 ```text
-Cài skill seo-geo-audit từ https://github.com/luonglb/seo-geo-audit theo README (cách 2), kiểm tra máy có Python 3, rồi chạy thử audit cho web của tôi: <tên miền>
+Cài skill ai-search-seo từ https://github.com/luonglb/claude-ai-search-seo-skill theo README (cách 2), kiểm tra máy có Python 3, rồi chạy thử audit cho web của tôi: <tên miền>
 ```
 
 **Cách 4. git clone (người muốn sửa skill):**
 
 ```bash
-git clone https://github.com/luonglb/seo-geo-audit.git ~/.claude/skills/seo-geo-audit
+git clone https://github.com/luonglb/claude-ai-search-seo-skill.git ~/.claude/skills/ai-search-seo
 ```
 
 ## Dùng
 
-Trong Claude Code, gõ `/seo-geo-audit` hoặc nói "tối ưu SEO GEO cho web của tôi".
+Trong Claude Code, gõ `/ai-search-seo` hoặc nói "tối ưu SEO GEO cho web của tôi".
 
 Chạy riêng script:
 

@@ -1,4 +1,4 @@
-# Reference for seo-geo-audit
+# Reference for ai-search-seo
 
 Open at step 1 of `SKILL.md`. Drawn from a real case (11/2026, static Next.js content site, Cloudflare, self-deployed to a VPS, a few hundred pages).
 
