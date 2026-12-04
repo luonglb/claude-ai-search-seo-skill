@@ -14,7 +14,7 @@ Vietnamese: [README.md](README.md). This repo ships two editions of the same ski
 
 1. Understands the business first: what you sell, to whom, and which pages must rank and sell (strategic pages).
 2. Takes a baseline with a read-only crawler, then measures speed with Lighthouse.
-3. Reviews the site against checklist A–H (`checklist.md`): technical, internal links, on-page, speed, JSON-LD, E-E-A-T, AEO/GEO, SXO.
+3. Reviews the site against checklist A–I (`checklist.md`): technical, internal links, on-page, speed, JSON-LD, E-E-A-T, AEO/GEO, SXO, shop/Merchant Center.
 4. Ranks issues by business impact in one table + the 10 most worthwhile actions + a "needs more data" section, keeping unconfirmed signals and tool false positives apart.
 5. Fixes in code, re-measures, writes the report.
 6. Deploys only after you approve, then re-checks the live site.

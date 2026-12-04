@@ -1,6 +1,6 @@
 {
   "name": "ai-search-seo",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "Skill SEO + GEO cho Claude Code: đưa web lên Google và được ChatGPT, Perplexity, Gemini trích dẫn. Đo, sửa, kiểm lại: SEO kỹ thuật, liên kết nội bộ, JSON-LD, Search Console, Merchant Center, AEO/GEO/SXO. Bản tiếng Việt.",
   "author": {
     "name": "luonglb"

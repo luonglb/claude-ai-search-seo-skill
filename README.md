@@ -14,7 +14,7 @@ GEO (Generative Engine Optimization) là làm cho trợ lý AI như ChatGPT, Per
 
 1. Hiểu doanh nghiệp trước: bán gì, cho ai, trang nào cần xếp hạng và bán hàng (trang chiến lược).
 2. Đo mốc bằng script chỉ đọc, rồi đo tốc độ bằng Lighthouse.
-3. Soát theo checklist A–H (`checklist.md`): kỹ thuật, liên kết nội bộ, on-page, tốc độ, JSON-LD, E-E-A-T, AEO/GEO, SXO.
+3. Soát theo checklist A–I (`checklist.md`): kỹ thuật, liên kết nội bộ, on-page, tốc độ, JSON-LD, E-E-A-T, AEO/GEO, SXO, shop/Merchant Center.
 4. Xếp lỗi theo tác động kinh doanh thành một bảng duy nhất + 10 việc nên làm trước + mục "cần dữ liệu thêm"; tách riêng dấu hiệu chưa xác nhận và thứ công cụ báo sai.
 5. Sửa trong code, đo lại, viết báo cáo.
 6. Chỉ deploy khi bạn duyệt, rồi kiểm lại trên web thật.

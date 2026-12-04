@@ -54,6 +54,8 @@ def fetch(url, ua=UA, follow=True, timeout=25):
 class Page(html.parser.HTMLParser):
     SKIP = {"script", "style", "noscript", "template", "svg"}
     CHROME = {"nav", "header", "footer", "aside"}
+    BLOCK = {"p", "div", "li", "ul", "ol", "br", "tr", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article",
+             "nav", "header", "footer", "aside", "main", "table", "dd", "dt", "blockquote", "form", "figure"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -63,9 +65,12 @@ class Page(html.parser.HTMLParser):
         self._skip, self._chrome, self._in_title, self._ld = 0, 0, False, None
         self.links, self._a, self.meta_kw, self.imgs, self.q_heads, self._h = [], None, False, [], 0, None
         self.body_text, self.main_text, self._main, self.has_main, self.modified_meta = [], [], 0, False, None
+        self.sale = set()  # strike-through / was-price markup seen in the body
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
+        if tag in self.BLOCK:
+            self.body_text.append("\n")  # block boundary, so sentences from different blocks never merge
         if tag == "html":
             self.lang = a.get("lang")
         elif tag == "meta":
@@ -105,6 +110,12 @@ class Page(html.parser.HTMLParser):
                 self._ld = ""
             elif a.get("src"):
                 self.scripts.append(a["src"])
+        if not self._skip:
+            if tag in ("del", "s", "strike"):
+                self.sale.add(f"<{tag}>")
+            m = SALE_CLASS.search(a.get("class", ""))
+            if m:
+                self.sale.add(f"class {m.group(0)}")
         if tag in self.SKIP:
             self._skip += 1
         if tag in self.CHROME:
@@ -114,6 +125,8 @@ class Page(html.parser.HTMLParser):
             self.has_main = True
 
     def handle_endtag(self, tag):
+        if tag in self.BLOCK:
+            self.body_text.append("\n")
         if tag == "title":
             self._in_title = False
         elif tag == "a" and self._a is not None:
@@ -153,6 +166,94 @@ class Page(html.parser.HTMLParser):
                 self.before_h1 += len(w)
             if not self._chrome:
                 self.words.extend(x.lower() for x in w)
+
+
+SALE_CLASS = re.compile(r"compare[-_]?at|regular[-_]price|was[-_]price|old[-_]price|price[-_]+(?:compare|old|was)|\bon[-_]?sale\b", re.I)
+SALE_TEXT = re.compile(r"\bwas\s*[$€£]\s*\d[\d.,]*|\bsave\s+\d+\s*%|\b\d+\s*%\s*off\b|giá\s+(?:gốc|cũ)|giảm\s+(?:giá\s+)?\d+\s*%", re.I)
+
+
+def sale_markup(p):
+    """Signs the page shows a sale (strike-through or was-price). Returns sorted reasons, empty if none."""
+    out = set(p.sale)
+    m = SALE_TEXT.search(" ".join(" ".join(p.body_text).split()))
+    if m:
+        out.add(f'chữ "{m.group(0)}"')
+    return sorted(out)
+
+
+def ld_products(node, out):
+    if isinstance(node, list):
+        for n in node:
+            ld_products(n, out)
+    elif isinstance(node, dict):
+        t = node.get("@type")
+        if t in ("Product", "ProductGroup") or (isinstance(t, list) and "Product" in t):
+            out.append(node)
+        for v in node.values():
+            if isinstance(v, (dict, list)):
+                ld_products(v, out)
+
+
+def offers_of(prod):
+    """Every Offer dict under a Product (and its variants)."""
+    out = []
+    for p in [prod] + (prod.get("hasVariant") if isinstance(prod.get("hasVariant"), list) else [prod.get("hasVariant")] if prod.get("hasVariant") else []):
+        if not isinstance(p, dict):
+            continue
+        o = p.get("offers")
+        for x in (o if isinstance(o, list) else [o]):
+            if isinstance(x, dict):
+                out.append(x)
+                if isinstance(x.get("offers"), list):
+                    out += [y for y in x["offers"] if isinstance(y, dict)]
+    return out
+
+
+def _num(v):
+    try:
+        return float(str(v).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def list_price_higher(offer):
+    """True when the Offer declares a list/strike-through price above its selling price."""
+    price = _num(offer.get("price"))
+    specs = offer.get("priceSpecification")
+    for s in (specs if isinstance(specs, list) else [specs]):
+        if isinstance(s, dict) and re.search(r"ListPrice|StrikethroughPrice|SRP|MSRP", str(s.get("priceType", ""))):
+            lp = _num(s.get("price"))
+            if lp is not None and (price is None or lp > price):
+                return True
+    return False
+
+
+SHIP_PHRASE = (r"(?:free\s*ship(?:ping)?|ships?\s+(?:for\s+)?free|miễn\s*phí\s*(?:vận\s*chuyển|giao\s*hàng|ship)"
+               r"|(?:giao\s*hàng|vận\s*chuyển)\s+miễn\s*phí|freeship)")
+# Order matters: "all orders over $50" is a threshold, not "every order".
+SHIP_CONDS = (
+    (r"orders?\s+(?:over|above|from|of)\s+([$€£]?\s*[\d.,]*\d\s*(?:usd|k|đ|vnđ)?)"
+     r"|đơn(?:\s+hàng)?\s+(?:từ|trên)\s+([$€£]?\s*[\d.,]*\d\s*(?:k|đ|vnđ|usd)?)", "đơn từ {}"),
+    (r"(\d+)\s*\+\s*(?:items?|products?|sản\s*phẩm|món)|(\d+)\s+(?:or more|trở lên)\s*(?:items?|sản\s*phẩm|món)?"
+     r"|từ\s+(\d+)\s+(?:sản\s*phẩm|món)", "từ {} sản phẩm"),
+    (r"\b(?:every|all|any)\s+orders?\b|mọi\s+đơn|tất\s+cả\s+(?:các\s+)?đơn|toàn\s+bộ\s+đơn", "mọi đơn"),
+)
+
+
+def ship_claims(text):
+    """Free-shipping sentences that state a condition: [(condition, sentence)]."""
+    out = []
+    sents = [x for line in text.split("\n") for x in re.split(r"(?<=[.!?])\s+", " ".join(line.split()))]
+    for sent in sents:
+        if not re.search(SHIP_PHRASE, sent, re.I):
+            continue
+        for pat, label in SHIP_CONDS:
+            m = re.search(pat, sent, re.I)
+            if m:
+                val = next((g for g in m.groups() if g), "") if m.groups() else ""
+                out.append((label.format(re.sub(r"\s+", "", val).lower()), sent[:160]))
+                break
+    return out
 
 
 def ld_types(node, out):
@@ -283,6 +384,12 @@ def audit_page(url):
         except ValueError:
             bad_ld += 1
     canon = norm(p.canonical, url) if p.canonical else None
+    prods = []
+    for block in p.ld:
+        try:
+            ld_products(json.loads(block), prods)
+        except ValueError:
+            pass
     d.update(title=p.title.strip(), desc=p.desc, lang=p.lang, canonical=canon, alternates=p.alternates,
              noindex="noindex" in p.robots, h1=p.h1, words=len(p.words), before_h1=p.before_h1,
              bytes=len(r["body"]), wire=r.get("wire"), jsonld=sorted(types), bad_jsonld=bad_ld, scripts=p.scripts,
@@ -338,6 +445,15 @@ def audit_page(url):
                       "date_modified": modified.isoformat() if modified else None, "date_modified_old": old}
     if old:
         f.append(f"dateModified cũ hơn 12 tháng ({modified.isoformat()})")
+    # Misrepresentation inputs (Merchant Center): sale shown without an end date, and shipping promises.
+    sale = sale_markup(p)
+    if prods and sale:
+        offs = [o for pr in prods for o in offers_of(pr)]
+        if not any(o.get("priceValidUntil") for o in offs):
+            d["sale_no_valid_until"] = sale
+    claims = ship_claims("".join(p.body_text))
+    if claims:
+        d["ship_claims"] = claims
     return d, set(p.words)
 
 
@@ -458,6 +574,35 @@ def main():
         dup[key] = {k: v for k, v in g.items() if len(v) > 1}
     out["duplicates"] = dup
 
+    # Canonical targets: a canonical pointing at an error, a redirect or a noindex page drops the page from Google.
+    canon_src = collections.defaultdict(list)
+    for d in pages:
+        c = d.get("canonical")
+        if c and c != norm(d["url"]) and urllib.parse.urlsplit(c).netloc == urllib.parse.urlsplit(norm(base + "/")).netloc:
+            canon_src[c].append(d["url"])
+    canon_issues = []
+    for c, srcs in list(canon_src.items())[:200]:
+        r = fetch(c, follow=False)
+        st = r["status"] or r["error"]
+        kind = why = None
+        if isinstance(st, int) and 300 <= st < 400:
+            kind, why = "trang chuyển hướng", f"chuyển hướng {st} → {r['headers'].get('location')}"
+        elif not isinstance(st, int) or st >= 400:
+            kind, why = "trang lỗi", f"trả {st}"
+        else:
+            q = Page()
+            q.feed(r["body"].decode("utf-8", "replace"))
+            if "noindex" in q.robots or "noindex" in r["headers"].get("x-robots-tag", "").lower():
+                kind, why = "trang noindex", "là trang noindex"
+        if kind:
+            canon_issues.append({"canonical": c, "problem": why, "from": srcs[:10]})
+            for d in pages:
+                if d["url"] in srcs:
+                    d["flags"].append(f"canonical trỏ tới {kind}")
+    if len(canon_src) > 200:
+        out["errors"].append(f"chỉ kiểm 200/{len(canon_src)} đích canonical")
+    out["canonical_issues"] = canon_issues
+
     # Internal links. Only links on measured pages count, so inlinks/orphans/depth are exact only with --sample 0.
     def same_site(x):
         return urllib.parse.urlsplit(x).netloc.removeprefix("www.") == bare
@@ -492,15 +637,19 @@ def main():
                 link_issues["anchor chung chung"].append(ex)
             else:
                 anchors[l["text"].lower()].add(t)
-            if t not in measured and t not in targets:
-                targets[t] = full
-    for t, full in list(targets.items())[:300]:
+            if t not in measured:
+                tg = targets.setdefault(t, {"full": full, "sources": []})
+                if len(tg["sources"]) < 10 and (d["url"], l["text"]) not in tg["sources"]:
+                    tg["sources"].append((d["url"], l["text"]))
+    for t, tg in list(targets.items())[:300]:
+        full = tg["full"]
         r = fetch(full, follow=False)
         st = r["status"] or r["error"]
+        src = [{"from": f, "anchor": an} for f, an in tg["sources"]]
         if isinstance(st, int) and 300 <= st < 400:
-            link_issues["liên kết nội bộ tới chuyển hướng"].append({"to": full, "status": st, "location": r["headers"].get("location")})
+            link_issues["liên kết nội bộ tới chuyển hướng"].append({"to": full, "status": st, "location": r["headers"].get("location"), "sources": src})
         elif not isinstance(st, int) or st >= 400:
-            link_issues["liên kết nội bộ tới trang lỗi"].append({"to": full, "status": st})
+            link_issues["liên kết nội bộ tới trang lỗi"].append({"to": full, "status": st, "sources": src})
     if len(targets) > 300:
         out["errors"].append(f"chỉ kiểm 300/{len(targets)} đích liên kết nằm ngoài mẫu")
     for txt, ts in anchors.items():
@@ -564,8 +713,22 @@ def main():
         issues.append("robots.txt không khai Sitemap")
     if urls and not SM["lastmod"]:
         issues.append(f"sitemap không có lastmod (0/{len(urls)})")
+    notes = []
     if out["llms_txt"] != 200:
-        issues.append("chưa có llms.txt (chuẩn tự nguyện, tác động chưa chắc)")
+        notes.append("chưa có llms.txt (chuẩn tự nguyện, tác động chưa chắc; không tính là lỗi)")
+    # Misrepresentation (Merchant Center): checked across all measured pages.
+    misrep = {"sale_no_valid_until": [{"url": d["url"], "signals": d["sale_no_valid_until"]} for d in pages if d.get("sale_no_valid_until")]}
+    variants = {}
+    for d in pages:
+        for cond, sent in d.get("ship_claims") or []:
+            variants.setdefault(cond, {"condition": cond, "example_url": d["url"], "sentence": sent, "pages": 0})["pages"] += 1
+    misrep["shipping_variants"] = list(variants.values()) if len(variants) > 1 else []
+    out["misrepresentation"] = misrep
+    if misrep["sale_no_valid_until"]:
+        issues.append(f"Trình bày sai: {len(misrep['sale_no_valid_until'])} trang hiện giá gạch/giá cũ nhưng Product JSON-LD thiếu priceValidUntil")
+    if misrep["shipping_variants"]:
+        issues.append(f"Trình bày sai: {len(variants)} điều kiện miễn phí vận chuyển khác nhau trên web (" + "; ".join(v["condition"] for v in variants.values()) + ")")
+    out["notes"] = notes
     if home.get("cache") == "DYNAMIC":
         issues.append("HTML không được cache ở CDN (DYNAMIC)")
     for path in ("/index.html", "/index.txt"):
@@ -628,12 +791,26 @@ def main():
     print("## Lỗi cấp site\n")
     for i in issues:
         print(f"- {i}")
+    if not issues:
+        print("- không có")
     print()
+    mr = out["misrepresentation"]
+    if mr["sale_no_valid_until"] or mr["shipping_variants"]:
+        print("## Rủi ro Trình bày sai (Merchant Center)\n")
+        for x in mr["sale_no_valid_until"][:15]:
+            print(f"- Giá gạch không có priceValidUntil: {x['url']} ({', '.join(x['signals'])})")
+        if mr["shipping_variants"]:
+            print("- Câu miễn phí vận chuyển không thống nhất (chọn một chính sách, sửa mọi trang và feed cho khớp):")
+            for v in mr["shipping_variants"]:
+                print(f"  - [{v['condition']}] {v['pages']} trang, ví dụ {v['example_url']}: \"{v['sentence']}\"")
+        print()
     print("## Lỗi theo loại\n\n| Lỗi | Số trang |\n|---|---:|")
     for k, v in flags.most_common():
         print(f"| {k} | {v} |")
     for i in locale_issues[:15]:
         print(f"- {i}")
+    for c in canon_issues[:15]:
+        print(f"- canonical {c['canonical']} {c['problem']}; khai ở: {', '.join(c['from'][:3])}")
     print("\n## Liên kết nội bộ\n")
     if not full_crawl:
         print("⚠️ Đo mẫu: số liên kết trỏ đến, mồ côi, độ sâu chỉ là cận dưới. Chạy --sample 0 để có số đúng.")
@@ -642,6 +819,11 @@ def main():
     print(f"- Trang không tồn tại trả: {out['not_found_status']}")
     for k, v in sorted(out["link_issue_counts"].items(), key=lambda x: -x[1]):
         print(f"- {k}: {v}")
+    for k in ("liên kết nội bộ tới trang lỗi", "liên kết nội bộ tới chuyển hướng"):
+        for x in link_issues.get(k, [])[:15]:
+            srcs = "; ".join(f"{s['from']} \"{s['anchor']}\"" for s in x["sources"][:3])
+            more = f" (+{len(x['sources']) - 3} nguồn)" if len(x["sources"]) > 3 else ""
+            print(f"  - {x['to']} ({x['status']}) ← {srcs or 'không rõ nguồn'}{more}")
     ss = out["stale_summary"]
     print(f"\n## Dấu hiệu nội dung lỗi thời (năm ≤ {ss['cutoff_year']}; để người duyệt, không phải lỗi)\n")
     print(f"- Trang có dấu hiệu: {ss['pages_with_signals']}/{len(ok)}; theo loại: {ss['by_kind'] or 'không có'}")
@@ -655,6 +837,10 @@ def main():
     print("\n## Bot (User-Agent giả, không phải IP thật)\n\n| Bot | Vai trò | robots cho phép | Mạng (trang chủ, trang nội dung) | Mâu thuẫn |\n|---|---|---|---|---|")
     for b in bots:
         print(f"| {b['bot']} | {b['role']} | {b['robots_allows']} | {b.get('network', '-')} | {'CÓ' if b.get('conflict') else ''} |")
+    if notes:
+        print("\n## Ghi chú (thông tin, không phải lỗi)\n")
+        for n in notes:
+            print(f"- {n}")
     print(f"\nChi tiết: {a.out}")
     return 1 if out["errors"] or sm_errors else 0
 

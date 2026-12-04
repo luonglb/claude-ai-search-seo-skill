@@ -1,6 +1,6 @@
 {
   "name": "ai-search-seo-en",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "SEO + GEO skill for Claude Code: rank on Google and get cited by ChatGPT, Perplexity, Gemini. Measure, fix, verify: technical SEO, internal links, JSON-LD, Search Console, Merchant Center, AEO/GEO/SXO. English edition.",
   "author": {
     "name": "luonglb"
